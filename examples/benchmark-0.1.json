@@ -1,0 +1,163 @@
+{
+  "dataset_version": "arl-benchmark/0.1",
+  "dataset_id": "arl-synthetic-diff-contracts-0.1",
+  "scenarios": [
+    {
+      "id": "identical-ordered-trace",
+      "baseline": [
+        {
+          "boundary": "model",
+          "operation": "chat.completions",
+          "request": {
+            "messages": [
+              {
+                "role": "user",
+                "content": "Synthetic order lookup"
+              }
+            ]
+          },
+          "response": {
+            "tool": "lookup_order"
+          }
+        },
+        {
+          "boundary": "tool",
+          "operation": "lookup_order",
+          "request": {
+            "order_id": "DEMO-104"
+          },
+          "response": {
+            "status": "shipped"
+          }
+        }
+      ],
+      "candidate": [
+        {
+          "boundary": "model",
+          "operation": "chat.completions",
+          "request": {
+            "messages": [
+              {
+                "role": "user",
+                "content": "Synthetic order lookup"
+              }
+            ]
+          },
+          "response": {
+            "tool": "lookup_order"
+          }
+        },
+        {
+          "boundary": "tool",
+          "operation": "lookup_order",
+          "request": {
+            "order_id": "DEMO-104"
+          },
+          "response": {
+            "status": "shipped"
+          }
+        }
+      ],
+      "expected_equal": true,
+      "expected_first_divergence": null
+    },
+    {
+      "id": "changed-recorded-tool-response",
+      "baseline": [
+        {
+          "boundary": "model",
+          "operation": "chat.completions",
+          "request": {
+            "messages": [
+              {
+                "role": "user",
+                "content": "Synthetic order lookup"
+              }
+            ]
+          },
+          "response": {
+            "tool": "lookup_order"
+          }
+        },
+        {
+          "boundary": "tool",
+          "operation": "lookup_order",
+          "request": {
+            "order_id": "DEMO-104"
+          },
+          "response": {
+            "status": "shipped"
+          }
+        }
+      ],
+      "candidate": [
+        {
+          "boundary": "model",
+          "operation": "chat.completions",
+          "request": {
+            "messages": [
+              {
+                "role": "user",
+                "content": "Synthetic order lookup"
+              }
+            ]
+          },
+          "response": {
+            "tool": "lookup_order"
+          }
+        },
+        {
+          "boundary": "tool",
+          "operation": "lookup_order",
+          "request": {
+            "order_id": "DEMO-104"
+          },
+          "response": {
+            "status": "delayed"
+          }
+        }
+      ],
+      "expected_equal": false,
+      "expected_first_divergence": 1
+    },
+    {
+      "id": "appended-recorded-interaction",
+      "baseline": [
+        {
+          "boundary": "tool",
+          "operation": "lookup_order",
+          "request": {
+            "order_id": "DEMO-104"
+          },
+          "response": {
+            "status": "shipped"
+          }
+        }
+      ],
+      "candidate": [
+        {
+          "boundary": "tool",
+          "operation": "lookup_order",
+          "request": {
+            "order_id": "DEMO-104"
+          },
+          "response": {
+            "status": "shipped"
+          }
+        },
+        {
+          "boundary": "tool",
+          "operation": "send_notice",
+          "request": {
+            "order_id": "DEMO-104"
+          },
+          "response": {
+            "queued": false
+          }
+        }
+      ],
+      "expected_equal": false,
+      "expected_first_divergence": 1
+    }
+  ]
+}

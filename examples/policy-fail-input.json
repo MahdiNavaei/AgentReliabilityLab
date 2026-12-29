@@ -1,0 +1,8 @@
+[
+  {
+    "boundary": "tool",
+    "operation": "delete_record",
+    "request": {"record_id": "SYNTH-104"},
+    "response": {"status": "recorded", "source": "synthetic fixture"}
+  }
+]

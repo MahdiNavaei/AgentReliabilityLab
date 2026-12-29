@@ -20,3 +20,10 @@ Default capture should capture only needed fields, make payload inclusion config
 
 ## Release security
 Pin dependency versions, SBOM, license inventory, reproducible artifact hashes, secret scan, dependency checks and static analysis on PRs. Publish SECURITY.md with private reporting path. Do not disclose exploitable details in public issues before mitigation. Never claim complete security or perfect redaction from a passing scanner.
+
+
+## Implemented local boundaries
+
+The workbench requires a session cookie for every API read, checks exact Host on each route, rejects supplied cross-origin Origin and cross-site Fetch Metadata, and requires same-origin Origin plus CSRF on writes. It bounds connection read time to five seconds, request sizes, and concurrent handlers. These checks protect browser-facing routes; loopback binding and browser tokens are not a security boundary against a malicious process running as the same OS user or a multi-user isolation mechanism.
+
+The optional HTTP capture adapter uses direct synchronous HTTP/1.1 only, accepts literal loopback IP endpoints, does not use environment proxies, and does not follow redirects. It rejects streaming/async use and caps JSON request and response sizes. API keys are supplied separately and are not put in the case; captured request/response content still passes through the common redactor, which has known limitations. The registered-tool capture API invokes only the exact handler explicitly selected by its caller. Replay remains data-only and has a network tripwire test.

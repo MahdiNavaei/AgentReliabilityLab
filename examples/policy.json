@@ -1,0 +1,14 @@
+{
+  "policy_version": "arl-policy/0.1",
+  "allowed_tools": ["lookup_order"],
+  "tool_schemas": {
+    "lookup_order": {
+      "type": "object",
+      "properties": {"order_id": {"type": "string"}},
+      "required": ["order_id"],
+      "additionalProperties": false
+    }
+  },
+  "max_tool_calls": 1,
+  "require_approval": false
+}
