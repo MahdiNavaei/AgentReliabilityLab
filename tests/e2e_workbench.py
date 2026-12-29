@@ -39,7 +39,11 @@ def main() -> None:
                 assert "shipped" in page.locator("#replay-result").inner_text()
 
                 page.get_by_role("button", name="Create comparison sample").click()
-                page.locator("#case-count").wait_for()
+                page.wait_for_function(
+                    "baseline => { const field = document.querySelector('#candidate-case'); "
+                    "return field && field.value && field.value !== baseline; }",
+                    arg=baseline_id,
+                )
                 candidate_id = page.locator("#candidate-case").input_value()
                 assert candidate_id and candidate_id != baseline_id
                 page.get_by_role("tab", name="Compare").click()
