@@ -25,7 +25,7 @@ arl workbench --store /tmp/arl-cases --port 8765
 
 Open `http://127.0.0.1:8765`. The workbench stores validated JSON cases on the local machine. Create the clearly labeled synthetic example, inspect a selected step, compare the synthetic baseline and candidate, run recorded-only replay, evaluate the observed trace against the bundled starter policy, and export the policy report. Import accepts one `arl-case/0.1` JSON case. No button runs an agent, provider, or live tool.
 
-The fixture is synthetic. Replay returns recorded response values in order. It does not import recorded code, invoke tools, call providers, or make network requests. A mismatch or missing/extra request exits with an error. If a request contains masked credential fields, replay compares normalized placeholders and reports that original credential values were not compared.
+Capture observes only the explicitly invoked loopback HTTP or caller-selected registered-tool boundary; it does not prove full run completeness or real model inference. The benchmark is synthetic. Replay returns recorded response values in order. It does not import recorded code, invoke tools, call providers, or make network requests. A mismatch or missing/extra request exits with an error. If a request contains masked credential fields, replay compares normalized placeholders and reports that original credential values were not compared.
 
 ## Fixture workflow
 

@@ -46,3 +46,8 @@ Commit `ad86c46146d62248caf8a1e76517a84443cd9119` passed the push CI run [525411
 ## Scoped gate evidence
 
 The final gate table in README marks G1–G3, G5, G8, and G9 PASS only for the implemented local recorded-interaction scope. It does not pass unsupported PII detection, agent-entrypoint replay, approval/retry/token/cost evidence, sandbox isolation, or production multitenancy. G4 remains NOT_TESTED; G0/G6/G7/G10 remain PARTIAL. The three GitHub Actions workflow dependencies are pinned to immutable commit SHAs corresponding to their v4/v5 tags. Shipped browser assets are first-party local files with no CDN or remote font imports.
+
+
+## Karnamag local preview release notes
+
+Karnamag is the current name for the repository formerly named AgentReliabilityLab. This candidate is a local preview of recorded interaction validation, redaction, deterministic policy checks, and recorded-response replay, with a local browser workbench. It includes an explicitly invoked loopback HTTP capture boundary and caller-selected registered-tool capture. These are observed boundaries, not a live-model or full-agent integration. The benchmark uses synthetic cases only. No OS sandbox, general PII detector, production multi-user isolation, independent assistive-technology review, or external accuracy evidence is included. No distribution is published; the branch remains a draft candidate.

@@ -108,6 +108,7 @@ def main() -> None:
                 # Exercise the actual light theme and capture it at both extremes.
                 page.get_by_role("tab", name="Trace").click()
                 page.get_by_role("button", name="Use light theme").click()
+                page.wait_for_timeout(250)
                 assert page.locator("html").get_attribute("data-theme") == "light"
                 assert page.get_by_role("button", name="Use dark theme").count() == 1
                 for width, height in ((1440, 980), (390, 844)):
@@ -116,6 +117,7 @@ def main() -> None:
                     assert widths["document"] <= widths["viewport"], f"light theme overflow: {widths}"
                     page.screenshot(path=output / f"workbench-light-{width}.png", full_page=True)
                 page.get_by_role("button", name="Use dark theme").click()
+                page.wait_for_timeout(250)
                 assert page.locator("html").get_attribute("data-theme") == "dark"
                 assert not errors, "browser page errors: " + "; ".join(errors)
                 print("E2E PASS: create, inspect, replay, compare, policy export, inert rendering, keyboard focus, dark/light theme, and 1440/1024/390 responsive checks")
