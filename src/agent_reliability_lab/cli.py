@@ -55,6 +55,7 @@ def main(argv: list[str] | None = None) -> int:
     http_capture.add_argument("--output", required=True, help="new case file path")
     http_capture.add_argument("--api-key-env", default="ARL_API_KEY", help="environment variable holding an optional local-server key")
     http_capture.add_argument("--timeout", type=float, default=5.0, help="HTTP timeout in seconds (maximum 30)")
+    http_capture.add_argument("--observation", choices=("deterministic_mock", "caller_declared_local_inference"), default="deterministic_mock", help="caller-declared source label; not provider attestation")
     benchmark = sub.add_parser("benchmark", help="run the versioned synthetic diff-contract benchmark")
     benchmark.add_argument("--dataset", required=True, help="versioned synthetic dataset JSON")
     benchmark.add_argument("--output", help="write report to a new JSON file; refuses overwrite")
@@ -97,7 +98,7 @@ def main(argv: list[str] | None = None) -> int:
             if not isinstance(request, dict):
                 raise CaseError("chat completion request must be an object")
             api_key = os.environ.get(args.api_key_env)
-            capture = CaptureSession(source="local-openai-http")
+            capture = CaptureSession(observation=args.observation)
             result = capture.chat_completion(args.endpoint, request, api_key=api_key, timeout=args.timeout)
             write_case(args.output, capture.to_case())
             if result.error_kind is not None:

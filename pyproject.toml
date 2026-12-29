@@ -14,6 +14,7 @@ dependencies = []
 
 [project.optional-dependencies]
 workbench-test = ["playwright==1.51.0"]
+package-test = ["build==1.2.2.post1"]
 
 [project.scripts]
 arl = "agent_reliability_lab.cli:main"

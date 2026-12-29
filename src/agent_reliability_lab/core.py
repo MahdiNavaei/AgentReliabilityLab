@@ -16,6 +16,7 @@ MAX_CASE_BYTES = 1_048_576
 MAX_INPUT_BYTES = 1_048_576
 MAX_EVENT_COUNT = 1_000
 MAX_VALUE_BYTES = 128_000
+MAX_REDACTION_BYTES = 128_000
 MAX_DEPTH = 20
 SECRET_KEYS = re.compile(r"(authorization|api[_-]?key|token|password|secret|credential)", re.I)
 BEARER = re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]+")
@@ -224,7 +225,8 @@ def validate_case(case: dict[str, Any]) -> None:
     redaction = case["redaction"]
     if (not isinstance(redaction, dict) or set(redaction) != {"policy", "paths"}
             or redaction["policy"] != "arl-safe-v1" or not isinstance(redaction["paths"], list)
-            or any(not isinstance(path, str) or len(path) > 512 for path in redaction["paths"])):
+            or any(not isinstance(path, str) or len(path) > 512 for path in redaction["paths"])
+            or len(canonical(redaction["paths"])) > MAX_REDACTION_BYTES):
         raise CaseError("invalid redaction metadata")
     events = case["events"]
     if not isinstance(events, list) or len(events) > MAX_EVENT_COUNT:

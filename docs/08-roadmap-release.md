@@ -32,3 +32,9 @@ The automated UI slice is verified. Independent assistive-technology review is s
 WP05 adds two explicit boundaries: a synchronous OpenAI-compatible HTTP capture to literal loopback IP endpoints and a caller-selected synchronous tool registry invocation. CI exercises a real request/response against a deterministic local HTTP server, tool success, unknown tool and exception records, transport failure, bounded payloads, no ambient proxy use, and unsupported streaming/async/remote hosts. A replay tripwire confirms the captured case does not issue a network connection. This does not test an SDK, MCP protocol, remote provider, or real inference.
 
 WP06 adds `arl-benchmark/0.1` with three synthetic scenarios and six expected diff-contract assertions. The report measures elapsed time and reports exact assertion outcomes, with zero network and live-model calls. It is not a model or agent accuracy benchmark.
+
+## WP07 packaging and admission evidence
+
+This branch adds reproducible sdist and wheel builds using the pinned setuptools backend, verifies package assets, creates an isolated virtual environment, installs the wheel without source-tree access, and runs CLI/demo/validation and package-asset smoke checks. CI emits a SHA-256 manifest with the wheel and sdist. These are CI artifacts only; no package index, tag, or release is published. The gate table in README records the exact scope and deferred evidence.
+
+The local capture admission tests verify preflight event-count and aggregate capacity, immediate redaction of retained interaction state, and stable post-call overflow markers. Provenance source labels distinguish deterministic mock requests from caller-declared local inference; both remain unsigned recorded_mock cases because the schema carries no attestation.

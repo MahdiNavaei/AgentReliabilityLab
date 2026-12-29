@@ -40,9 +40,9 @@ arl capture-openai-http \
   --output /tmp/local-http-case.json
 ```
 
-This boundary uses a direct HTTP/1.1 connection, does not consult ambient proxy settings, rejects non-loopback hosts, follows no redirects, and accepts no query string or URL credentials. An optional local server key comes from `ARL_API_KEY` (or the explicitly named `--api-key-env` variable); it is sent only to the loopback server and is not stored in the case or printed. Request and response JSON are bounded and redacted by the existing case normalizer. HTTP status/error bodies are captured as observed data; transport failures retain only a stable error category.
+This boundary uses a direct HTTP/1.1 connection, does not consult ambient proxy settings, rejects non-loopback hosts, follows no redirects, and accepts no query string or URL credentials. An optional local server key comes from `ARL_API_KEY` (or the explicitly named `--api-key-env` variable); it is sent only to the loopback server and is not stored in the case or printed. Before each HTTP or tool side effect, capture reserves event count and conservative aggregate case capacity. Captured request and response values are redacted before they are retained in session state. If a returned response exceeds the limit or cannot be represented within the reserved aggregate bound, the result is marked with a stable capture_error, the session becomes blocked, and subsequent side effects are rejected. The maximum event count is 1,000. HTTP status/error bodies are captured as observed data; transport failures retain only a stable error category.
 
-The case provenance is `recorded_mock` with source `local-openai-http`. It means a request/response was observed at the HTTP boundary; it does not prove real inference or provider identity. The adapter supports synchronous, non-streaming chat completions only. Streaming and async are reported as unsupported. The response's tool calls are recorded, never automatically executed.
+The case provenance stays `recorded_mock` for schema compatibility. Its source is `local-capture-deterministic-mock` by default or `local-capture-caller-declared-inference` when explicitly selected with `--observation caller_declared_local_inference`. The latter is only the caller's label; it is not attestation, and this repository has not verified real inference or provider identity. The adapter supports synchronous, non-streaming chat completions only. Streaming and async are reported as unsupported. The response's tool calls are recorded, never automatically executed.
 
 Python callers can use `CaptureSession.invoke_tool(name, arguments, registry)` to explicitly invoke one registered synchronous handler and append the result to the same ordered trace. The caller supplies the registry and chooses when to invoke it. Unknown tools, exceptions, and async results are represented as bounded error data without recording exception messages. This is not an MCP protocol client. Replaying the resulting case never calls a handler or network.
 
@@ -98,17 +98,21 @@ CI runs the full unit/API suite, CLI and policy fixtures, and a real Chromium wo
 
 ## Current release gates
 
-- **G0 scope/licensing:** partial; Apache-2.0 and original implementation.
-- **G1 schema/normalization:** partial; strict bounded fixture format and canonical integrity checks, not the planned broad event taxonomy.
-- **G2 sensitive data:** partial; known credential redaction and import revalidation; no complete PII detector or export review.
-- **G3 recorded replay:** partial; exact event order with explicit credential-normalization limitations; no app-entrypoint execution.
-- **G4 runtime isolation:** not tested; no sandbox runner.
-- **G5 policy/CI:** partial; allow-list/schema/tool-count gate plus synthetic CI pass/fail fixtures; approval and retry/token/cost evidence unavailable.
-- **G6 benchmark:** partial; versioned synthetic diff-contract scenarios and measured assertion outcomes; no external accuracy or model-quality claim.
-- **G7 UI accessibility/E2E:** automated Chromium journey, keyboard focus, and responsive checks pass in CI; independent assistive-technology review remains pending.
-- **G8 packaging/install:** partial; local package installation in CI, no published distribution or independent clean install.
-- **G9 security/operations:** partial; focused adversarial and API boundary tests, no independent review.
-- **G10 release evidence:** not passed; branch remains a draft, not a release.
+Gate status is limited to evidence in this repository and the current branch. The CI run linked below is authoritative for the head it checks.
+
+| Gate | Status | Evidence and limits |
+|---|---|---|
+| G0 scope and licensing | PARTIAL | Apache-2.0 and repository source; no full third-party notice audit. |
+| G1 schema and normalization | PARTIAL | arl-case/0.1 and adversarial suite; no broad agent event taxonomy. |
+| G2 sensitive data | PARTIAL | Common credential redaction, stored-state tests, bounded JSON; no complete PII detector. |
+| G3 recorded replay | PARTIAL | Exact order, network/tool tripwire, normalized-credential limitation; no agent entrypoint replay. |
+| G4 runtime isolation | NOT_TESTED | No sandbox runner. |
+| G5 policy and CI | PARTIAL | Synthetic pass/fail gate; approval, retries, token and cost evidence unavailable in schema. |
+| G6 benchmark | PARTIAL | Synthetic diff-contract assertions only; no external accuracy or model quality. |
+| G7 UI and accessibility | PARTIAL | Real Chromium CI journey, keyboard and responsive checks; independent assistive-technology review pending. |
+| G8 packaging and install | PARTIAL | CI sdist/wheel build and clean wheel reinstall; no external index publication. |
+| G9 security and operations | PARTIAL | Focused adversarial/API tests; no independent security review or production multi-user isolation. |
+| G10 release evidence | PARTIAL | Checksummed artifacts and draft PR evidence; no signed packages, tag, or published release. |
 
 ## License
 

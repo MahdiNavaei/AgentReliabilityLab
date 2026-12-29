@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install package and browser test dependency
-        run: python -m pip install '.[workbench-test]'
+        run: python -m pip install '.[workbench-test,package-test]'
       - name: Install Chromium for real browser checks
         run: python -m playwright install --with-deps chromium
       - name: Run foundation, policy, and API security tests
@@ -49,13 +49,30 @@ jobs:
           arl benchmark --dataset examples/benchmark-0.1.json --output /tmp/arl-benchmark-report.json
           arl capture-openai-http --help >/dev/null
           python -c "import json; r=json.load(open('/tmp/arl-benchmark-report.json')); assert r['status'] == 'PASS' and r['scenario_count'] == 3 and r['network_calls'] == 0 and r['live_model_calls'] == 0"
+      - name: Build, install and inspect package artifacts
+        run: |
+          rm -rf dist /tmp/arl-wheel-env
+          python -m build --sdist --wheel --outdir dist
+          python -m venv /tmp/arl-wheel-env
+          /tmp/arl-wheel-env/bin/python -m pip install --no-deps dist/*.whl
+          /tmp/arl-wheel-env/bin/arl --help >/tmp/arl-wheel-cli.txt
+          /tmp/arl-wheel-env/bin/arl demo --output /tmp/arl-wheel-demo.json
+          /tmp/arl-wheel-env/bin/arl validate /tmp/arl-wheel-demo.json
+          /tmp/arl-wheel-env/bin/python -c "from importlib.resources import files; root=files('agent_reliability_lab'); assert all((root/'web'/name).is_file() for name in ('index.html','app.js','app.css'))"
+          /tmp/arl-wheel-env/bin/python -m pip check
+          python -c "import zipfile,glob; z=zipfile.ZipFile(glob.glob('dist/*.whl')[0]); names=z.namelist(); assert all(any(n.endswith('/web/'+asset) for n in names) for asset in ('index.html','app.js','app.css'))"
+          tar -tf dist/*.tar.gz | grep -F 'src/agent_reliability_lab/web/index.html'
+          (cd dist && sha256sum *.whl *.tar.gz > SHA256SUMS)
+          cat dist/SHA256SUMS
       - name: Run real Chromium workbench journey and collect screenshots
         run: python tests/e2e_workbench.py artifacts
-      - name: Upload browser evidence
+      - name: Upload package and browser evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: workbench-browser-evidence
-          path: artifacts/
+          name: arl-package-and-browser-evidence
+          path: |
+            dist/
+            artifacts/
           if-no-files-found: warn
           retention-days: 14

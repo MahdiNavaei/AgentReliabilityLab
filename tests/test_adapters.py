@@ -10,7 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest.mock import patch
 
 from agent_reliability_lab.adapters.http_capture import CAPABILITIES, CaptureSession
-from agent_reliability_lab.core import CaseError, canonical, replay, validate_case
+from agent_reliability_lab.core import CaseError, MAX_EVENT_COUNT, canonical, replay, validate_case
 
 
 class _DeterministicHandler(BaseHTTPRequestHandler):
@@ -109,9 +109,15 @@ class HttpCaptureTests(unittest.TestCase):
         self.assertEqual(tool.value["status"], "shipped")
         self.assertEqual(called, [{"order_id": "DEMO-104", "api_key": "argument-secret"}])
 
+        retained = canonical(session._interactions).decode("utf-8")
+        for secret in ("loopback-key", "request-secret", "tool-secret", "argument-secret"):
+            self.assertNotIn(secret, retained, "session must redact before retaining interaction values")
         case = session.to_case()
         validate_case(case)
-        self.assertEqual(case["provenance"], {"kind": "recorded_mock", "source": "local-openai-http"})
+        self.assertEqual(case["provenance"], {"kind": "recorded_mock", "source": "local-capture-deterministic-mock"})
+        self.assertIn("/events/0/request/body/messages/0/content", case["redaction"]["paths"])
+        self.assertIn("/events/1/request/api_key", case["redaction"]["paths"])
+        self.assertIn("/events/1/response/result/token", case["redaction"]["paths"])
         self.assertEqual([event["boundary"] for event in case["events"]], ["model", "tool"])
         self.assertEqual(case["events"][0]["operation"], "chat.completions")
         self.assertEqual(case["events"][0]["response"]["status"], 200)
@@ -208,6 +214,66 @@ class HttpCaptureTests(unittest.TestCase):
         result = session.invoke_tool("async_tool", {}, {"async_tool": async_handler})
         self.assertEqual(result.error_kind, "unsupported_async")
         self.assertEqual(session.to_case()["events"][0]["response"]["error"]["kind"], "unsupported_async")
+
+
+    def test_event_capacity_rejects_before_the_next_handler_effect(self):
+        session = CaptureSession(max_events=2)
+        effects = []
+        def handler(arguments):
+            effects.append(arguments)
+            return {"ok": True}
+        for index in range(2):
+            self.assertIsNone(session.invoke_tool("small", {"index": index}, {"small": handler}).error_kind)
+        with self.assertRaisesRegex(CaseError, "no side effect invoked"):
+            session.invoke_tool("small", {"index": 2}, {"small": handler})
+        self.assertEqual(len(effects), 2)
+        self.assertEqual(session.interactions, 2)
+        validate_case(session.to_case())
+
+    def test_aggregate_capacity_blocks_side_effects_before_overflow(self):
+        session = CaptureSession()
+        effects = []
+        def handler(arguments):
+            effects.append(arguments["index"])
+            return {"value": "x" * 60_000}
+        while session.blocked_reason is None:
+            result = session.invoke_tool("bulk", {"index": len(effects)}, {"bulk": handler})
+            if result.error_kind is not None:
+                break
+        count = len(effects)
+        self.assertGreater(count, 0)
+        with self.assertRaisesRegex(CaseError, "session is blocked"):
+            session.invoke_tool("bulk", {"index": count}, {"bulk": handler})
+        self.assertEqual(len(effects), count)
+        case = session.to_case()
+        validate_case(case)
+        self.assertLessEqual(len(canonical(case)), 1_048_576)
+        self.assertEqual(session.blocked_reason, "aggregate capture capacity exhausted")
+
+    def test_oversized_tool_result_is_marked_and_blocks_future_effects(self):
+        session = CaptureSession()
+        effects = []
+        def oversized(_arguments):
+            effects.append("first")
+            return {"value": "x" * 128_100}
+        result = session.invoke_tool("oversized", {}, {"oversized": oversized})
+        self.assertEqual(result.error_kind, "tool_result_too_large")
+        self.assertEqual(session.to_case()["events"][0]["response"],
+                         {"capture_error": {"kind": "tool_result_too_large"}})
+        with self.assertRaisesRegex(CaseError, "session is blocked"):
+            session.invoke_tool("oversized", {}, {"oversized": oversized})
+        self.assertEqual(effects, ["first"])
+
+    def test_observation_provenance_is_explicit_but_not_attested(self):
+        declared = CaptureSession(observation="caller_declared_local_inference")
+        declared.invoke_tool("ok", {}, {"ok": lambda _a: {"value": True}})
+        case = declared.to_case()
+        self.assertEqual(case["provenance"], {
+            "kind": "recorded_mock",
+            "source": "local-capture-caller-declared-inference",
+        })
+        with self.assertRaisesRegex(CaseError, "observation"):
+            CaptureSession(observation="attested_live_inference")
 
 
 if __name__ == "__main__":
