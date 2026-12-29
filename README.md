@@ -6,7 +6,7 @@ Local-first foundations for validating and replaying recorded AI agent interacti
 
 Karnamag (کارنامگ) draws its name from Middle Persian for a record of deeds. Formerly AgentReliabilityLab, the project retains the `arl` command, Python import and versioned case/policy schemas for backwards compatibility.
 
-> **Status: early foundation, not a public release.** This branch includes a local browser workbench, an opt-in loopback OpenAI-compatible HTTP capture boundary, explicit registered-tool capture, and a synthetic contract benchmark. It does not perform real model inference, connect to remote providers, run an agent, or provide a sandbox.
+> **Scope: v0.1 local preview, not production-ready.** This version includes a local browser workbench, an opt-in loopback OpenAI-compatible HTTP capture boundary, explicit registered-tool capture, and a synthetic contract benchmark. It does not perform real model inference, connect to remote providers, run an agent, or provide a sandbox.
 
 ## Quickstart
 
@@ -98,7 +98,7 @@ python -m playwright install chromium
 python tests/e2e_workbench.py artifacts
 ```
 
-CI runs the full unit/API suite, CLI and policy fixtures, and a real Chromium workbench journey. It checks create/import/inspect/replay/compare/policy export, inert rendering of hostile-looking text, keyboard focus, and horizontal overflow at 1440, 1024, and 390 pixels. Screenshots, the JSON policy report, sdist, wheel, and `SHA256SUMS` are uploaded as the `arl-package-and-browser-evidence` Actions artifact for 14 days. For the earlier verified package and browser checkpoint, see [push CI run 52541112402](https://github.com/MahdiNavaei/Karnamag/actions/runs/52541112402) and [artifact 18153680528](https://github.com/MahdiNavaei/Karnamag/actions/runs/52541112402/artifacts/18153680528). See [architecture](docs/03-architecture.md), [trace/replay contract](docs/04-trace-replay-contract.md), [security model](docs/05-security-privacy.md), [UI/UX plan](docs/06-ui-ux.md), and [release gates](docs/08-roadmap-release.md).
+CI runs the full unit/API suite, CLI and policy fixtures, and a real Chromium workbench journey. It checks create/import/inspect/replay/compare/policy export, inert rendering of hostile-looking text, keyboard focus, and horizontal overflow at 1440, 1024, and 390 pixels. Screenshots, the JSON policy report, sdist, wheel, and `SHA256SUMS` are uploaded as the `arl-package-and-browser-evidence` Actions artifact for 14 days. For the verified local-preview software checkpoint (`45c531c`), see [push CI #47](https://github.com/MahdiNavaei/Karnamag/actions/runs/52559729784), [PR CI #48](https://github.com/MahdiNavaei/Karnamag/actions/runs/52559738477) and [package/browser evidence](https://github.com/MahdiNavaei/Karnamag/actions/runs/52559729784/artifacts/18161825317). See [architecture](docs/03-architecture.md), [trace/replay contract](docs/04-trace-replay-contract.md), [security model](docs/05-security-privacy.md), [UI/UX plan](docs/06-ui-ux.md), and [release gates](docs/08-roadmap-release.md).
 
 ## Current release gates
 
@@ -114,9 +114,9 @@ Gate status is limited to evidence in this repository and the current branch. Th
 | G5 policy and CI | PASS | Supported allow-list, declared type, and call-count contracts have real pass/fail CI fixtures; unavailable approval/retry/token/cost evidence returns INSUFFICIENT_EVIDENCE and is not supported as a passing claim. |
 | G6 benchmark | PARTIAL | Versioned synthetic diff-contract assertions only; no external accuracy or model quality. |
 | G7 UI and accessibility | PARTIAL | Real Chromium journey, keyboard focus, and responsive checks pass; independent assistive-technology review pending. |
-| G8 packaging and install | PASS | sdist/wheel, clean isolated wheel install, CLI/assets smoke checks, pip check, and SHA-256 manifest pass in CI. No package index publication. |
+| G8 packaging and install | PASS | sdist/wheel, clean isolated wheel install, CLI/assets smoke checks, pip check, and SHA-256 manifest pass in CI. No package index publication; the historical distribution name is retained for compatibility. |
 | G9 security and operations | PASS | Local same-origin/session/API guards and capture boundary adversarial tests pass. No production multi-user isolation, malicious same-user process protection, sandbox, or complete PII protection. |
-| G10 release evidence | PARTIAL | CI evidence and checksummed artifacts; no signed packages, tag, or published release. |
+| G10 release evidence | PARTIAL | CI evidence and checksummed artifacts; packages are unsigned. Public preview availability is listed under GitHub Releases. |
 
 ## License
 
