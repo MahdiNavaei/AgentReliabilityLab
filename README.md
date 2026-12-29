@@ -48,6 +48,10 @@ The existing [ReproAgent](https://github.com/MahdiNavaei/ReproAgent) project is 
 
 AI agents, agentic AI, LLM evaluation, agent debugging, deterministic replay, trace analysis, regression testing, Model Context Protocol (MCP), OpenTelemetry, local-first, AI observability, agent reliability, CI/CD.
 
+## License
+
+[Apache License 2.0](LICENSE) applies to original repository material, subject to third-party notices and rights.
+
 ## Maintainer
 
 [Mahdi Navaei](https://github.com/MahdiNavaei). Research and design are in progress. Proposed implementation is tracked in the roadmap; feedback on the design is welcome.
