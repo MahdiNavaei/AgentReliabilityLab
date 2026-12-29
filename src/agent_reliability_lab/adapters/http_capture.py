@@ -150,7 +150,9 @@ class CaptureSession:
 
     def _preflight(self, request: Any) -> tuple[int, Any, list[str], int]:
         if self._blocked_reason is not None:
-            self._reject_before_effect("capture session is blocked: " + self._blocked_reason)
+            raise CaseError(
+                "capture session is blocked: " + self._blocked_reason + "; no side effect invoked"
+            )
         seq = len(self._interactions)
         if seq >= self.max_events:
             self._reject_before_effect("capture event limit reached")
