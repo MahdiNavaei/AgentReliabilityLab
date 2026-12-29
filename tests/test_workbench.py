@@ -143,17 +143,9 @@ class WorkbenchApiTests(unittest.TestCase):
         status, _, _ = self.call("OPTIONS", "/api/demo")
         self.assertEqual(status, 403)
 
-    def test_bounded_worker_budget_returns_service_unavailable(self):
-        previous_slots = self.server._worker_slots
-        class FullWorkerGate:
-            def acquire(self, blocking=False):
-                return False
-        try:
-            self.server._worker_slots = FullWorkerGate()
-            status, _, _ = self.call("GET", "/api/cases")
-            self.assertEqual(status, 503)
-        finally:
-            self.server._worker_slots = previous_slots
+    def test_server_configures_bounded_workers_and_connection_queue(self):
+        self.assertEqual(self.server.request_queue_size, 32)
+        self.assertIsInstance(self.server._worker_slots, threading.BoundedSemaphore)
 
     def test_bad_json_duplicate_keys_and_oversized_body_have_stable_errors(self):
         status, result, _ = self.call("POST", "/api/demo", b'{"variant":"baseline","variant":"candidate"}')

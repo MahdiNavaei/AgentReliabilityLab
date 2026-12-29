@@ -19,6 +19,7 @@ MAX_VALUE_BYTES = 128_000
 MAX_DEPTH = 20
 SECRET_KEYS = re.compile(r"(authorization|api[_-]?key|token|password|secret|credential)", re.I)
 BEARER = re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]+")
+MASKED_BEARER = re.compile(r"(?i)\bBearer\s+\[REDACTED\]")
 SAFE_LABEL = re.compile(r"^[A-Za-z0-9_.:/-]{1,128}$")
 
 
@@ -150,7 +151,7 @@ def _redact(value: Any, path: str = "") -> tuple[Any, list[str]]:
         return out_list, records
     if isinstance(value, str):
         redacted = BEARER.sub("Bearer [REDACTED]", value)
-        if redacted != value:
+        if redacted != value or MASKED_BEARER.search(value):
             records.append(path or "/")
         return redacted, records
     return value, records

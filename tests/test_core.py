@@ -97,6 +97,20 @@ class FoundationTests(unittest.TestCase):
         with self.assertRaisesRegex(CaseError, "duplicate JSON"):
             loads_json('{"request":{"id":1,"id":2}}')
 
+    def test_bearer_placeholder_redaction_metadata_roundtrips(self):
+        case = make_case([{
+            "boundary": "model", "operation": "chat.completions",
+            "request": {"messages": [{"role": "user", "content": "Bearer first-secret and Bearer second-secret"}]},
+            "response": {"choices": []},
+        }], source="unit-test", provenance="recorded_mock")
+        self.assertEqual(
+            case["events"][0]["request"]["messages"][0]["content"],
+            "Bearer [REDACTED] and Bearer [REDACTED]",
+        )
+        self.assertEqual(case["redaction"]["paths"], ["/events/0/request/messages/0/content"])
+        self.assertNotIn("first-secret", json.dumps(case))
+        self.assertNotIn("second-secret", json.dumps(case))
+
     def test_json_pointer_escaping_and_no_secret_values_in_paths(self):
         case = fixture_case(request={"a/b~c": {"password": "NEVER_IN_POINTER"}})
         paths = case["redaction"]["paths"]
