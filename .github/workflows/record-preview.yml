@@ -1,0 +1,46 @@
+name: Record Karnamag Preview Walkthrough
+
+on:
+  push:
+    branches: [record/karnamag-preview-v0.1.0]
+
+permissions:
+  contents: read
+
+jobs:
+  record-local-preview:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: record/karnamag-preview-v0.1.0
+          path: harness
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: dbb2645ddfabaa5c6eb011c706454f0c861cf429
+          path: release
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.11"
+      - name: Install pinned build and browser tools
+        run: |
+          python -m pip install setuptools==75.8.0 build==1.2.2.post1 playwright==1.51.0
+          python -m playwright install --with-deps chromium
+          if ! command -v ffprobe >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+      - name: Build and install the exact published source wheel
+        working-directory: release
+        run: |
+          python -m build --wheel --outdir /tmp/karnamag-dist
+          python -m pip install --no-deps --target /tmp/karnamag-wheel /tmp/karnamag-dist/*.whl
+      - name: Record actual synthetic-only browser walkthrough
+        working-directory: harness
+        env:
+          PYTHONPATH: /tmp/karnamag-wheel
+        run: python tools/record_walkthrough.py artifacts
+      - name: Upload recording and provenance manifest
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: karnamag-preview-walkthrough
+          path: harness/artifacts/
+          if-no-files-found: error
+          retention-days: 14
