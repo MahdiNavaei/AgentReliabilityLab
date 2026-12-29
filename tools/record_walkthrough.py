@@ -59,10 +59,15 @@ def main() -> None:
             assert "Network used: no" in replay_text and "shipped" in replay_text
             # Show the actual result in the recording rather than leaving it below the fold.
             replay_result = page.locator("#replay-result")
-            replay_result.scroll_into_view_if_needed()
+            replay_result.evaluate("(element) => element.scrollIntoView({block: 'center', behavior: 'instant'})")
             page.wait_for_timeout(700)
-            box = replay_result.bounding_box()
-            assert box and box["y"] >= 0 and box["y"] + box["height"] <= 900
+            network_label = replay_result.get_by_text("Network used: no", exact=True)
+            response = replay_result.locator("pre")
+            # Assert the meaningful content is in view; allow fractional layout rounding.
+            from playwright.sync_api import expect
+            expect(network_label).to_be_in_viewport(ratio=0.95)
+            expect(response).to_be_in_viewport(ratio=0.9)
+            print("replay visible", network_label.bounding_box(), response.bounding_box())
             page.wait_for_timeout(5200)
             checks.append("ran recorded-only replay; visible network used: no and synthetic shipped result")
 
