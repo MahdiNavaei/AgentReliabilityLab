@@ -125,6 +125,7 @@ async function selectCase(id) {
   const caseData = await request("/api/cases/" + encodeURIComponent(id));
   state.selectedId = caseData.case_id;
   state.selectedCase = caseData;
+  activateTab("trace");
   state.selectedSeq = -1;
   state.lastReport = null;
   $("case-title").textContent = caseData.case_id;
