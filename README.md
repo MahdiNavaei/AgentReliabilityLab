@@ -89,12 +89,12 @@ AgentReliabilityLab uses its own `arl-case/0.1` envelope and does not import or 
 
 ```bash
 python -m unittest discover -s tests -v
-python -m pip install '.[workbench-test]'
+python -m pip install '.[workbench-test,package-test]'
 python -m playwright install chromium
 python tests/e2e_workbench.py artifacts
 ```
 
-CI runs the full unit/API suite, CLI and policy fixtures, and a real Chromium workbench journey. It checks create/import/inspect/replay/compare/policy export, inert rendering of hostile-looking text, keyboard focus, and horizontal overflow at 1440, 1024, and 390 pixels. Screenshots and a JSON policy report are uploaded as the `workbench-browser-evidence` Actions artifact for 14 days. See [architecture](docs/03-architecture.md), [trace/replay contract](docs/04-trace-replay-contract.md), [security model](docs/05-security-privacy.md), [UI/UX plan](docs/06-ui-ux.md), and [release gates](docs/08-roadmap-release.md).
+CI runs the full unit/API suite, CLI and policy fixtures, and a real Chromium workbench journey. It checks create/import/inspect/replay/compare/policy export, inert rendering of hostile-looking text, keyboard focus, and horizontal overflow at 1440, 1024, and 390 pixels. Screenshots, the JSON policy report, sdist, wheel, and `SHA256SUMS` are uploaded as the `arl-package-and-browser-evidence` Actions artifact for 14 days. On the verified head, see [push CI run 52541112402](https://github.com/MahdiNavaei/AgentReliabilityLab/actions/runs/52541112402) and [artifact 18153680528](https://github.com/MahdiNavaei/AgentReliabilityLab/actions/runs/52541112402/artifacts/18153680528). See [architecture](docs/03-architecture.md), [trace/replay contract](docs/04-trace-replay-contract.md), [security model](docs/05-security-privacy.md), [UI/UX plan](docs/06-ui-ux.md), and [release gates](docs/08-roadmap-release.md).
 
 ## Current release gates
 
