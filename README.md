@@ -18,6 +18,8 @@ Recorded directly from the installed preview wheel in Chromium using synthetic f
 
 ## Quickstart
 
+[Try a reproducible agent regression test](docs/11-reproduce-agent-regression.md): compare synthetic traces, observe a mismatch, and turn an observed policy check into a CI gate. Commands independently verified against the released wheel.
+
 Requires Python 3.11+. The runtime has no third-party dependencies. The optional browser-test dependency is pinned in `pyproject.toml`.
 
 ```bash
