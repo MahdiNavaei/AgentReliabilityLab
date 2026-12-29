@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  test-and-policy-gate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,12 +18,27 @@ jobs:
           python-version: "3.11"
       - name: Install package
         run: python -m pip install .
-      - name: Run foundation tests
+      - name: Run foundation and policy tests
         run: python -m unittest discover -s tests -v
-      - name: Exercise documented CLI workflow
+      - name: Exercise capture, import, validation, replay and diff
         run: |
           arl demo --output /tmp/arl-demo.json
           arl validate /tmp/arl-demo.json
           printf '[{"boundary":"model","operation":"chat.completions","request":{"messages":[{"role":"user","content":"Find a synthetic order"}]}},{"boundary":"tool","operation":"lookup_order","request":{"order_id":"DEMO-104"}}]' > /tmp/arl-requests.json
           arl replay /tmp/arl-demo.json --requests /tmp/arl-requests.json
           arl diff /tmp/arl-demo.json /tmp/arl-demo.json
+          arl import /tmp/arl-demo.json --store /tmp/arl-case-store
+      - name: Run real pass and fail policy fixtures
+        shell: bash
+        run: |
+          arl capture examples/policy-pass-input.json /tmp/arl-policy-pass.json --provenance synthetic
+          arl policy /tmp/arl-policy-pass.json --policy examples/policy.json --format json --output /tmp/arl-policy-pass-report.json
+          arl policy /tmp/arl-policy-pass.json --policy examples/policy.json --format markdown --output /tmp/arl-policy-pass-report.md
+          arl capture examples/policy-fail-input.json /tmp/arl-policy-fail.json --provenance synthetic
+          set +e
+          arl policy /tmp/arl-policy-fail.json --policy examples/policy.json --format junit --output /tmp/arl-policy-fail-report.xml
+          status=$?
+          set -e
+          test "$status" -eq 1
+          python -c "import json; assert json.load(open('/tmp/arl-policy-pass-report.json'))['status'] == 'PASS'"
+          python -c "import xml.etree.ElementTree as E; assert int(E.parse('/tmp/arl-policy-fail-report.xml').getroot().attrib['failures']) == 1"

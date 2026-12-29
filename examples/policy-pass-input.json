@@ -1,0 +1,8 @@
+[
+  {
+    "boundary": "tool",
+    "operation": "lookup_order",
+    "request": {"order_id": "SYNTH-104"},
+    "response": {"status": "shipped", "source": "synthetic fixture"}
+  }
+]
