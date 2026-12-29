@@ -102,17 +102,17 @@ Gate status is limited to evidence in this repository and the current branch. Th
 
 | Gate | Status | Evidence and limits |
 |---|---|---|
-| G0 scope and licensing | PARTIAL | Apache-2.0 and repository source; no full third-party notice audit. |
-| G1 schema and normalization | PARTIAL | arl-case/0.1 and adversarial suite; no broad agent event taxonomy. |
-| G2 sensitive data | PARTIAL | Common credential redaction, stored-state tests, bounded JSON; no complete PII detector. |
-| G3 recorded replay | PARTIAL | Exact order, network/tool tripwire, normalized-credential limitation; no agent entrypoint replay. |
-| G4 runtime isolation | NOT_TESTED | No sandbox runner. |
-| G5 policy and CI | PARTIAL | Synthetic pass/fail gate; approval, retries, token and cost evidence unavailable in schema. |
-| G6 benchmark | PARTIAL | Synthetic diff-contract assertions only; no external accuracy or model quality. |
-| G7 UI and accessibility | PARTIAL | Real Chromium CI journey, keyboard and responsive checks; independent assistive-technology review pending. |
-| G8 packaging and install | PARTIAL | CI sdist/wheel build and clean wheel reinstall; no external index publication. |
-| G9 security and operations | PARTIAL | Focused adversarial/API tests; no independent security review or production multi-user isolation. |
-| G10 release evidence | PARTIAL | Checksummed artifacts and draft PR evidence; no signed packages, tag, or published release. |
+| G0 scope and licensing | PARTIAL | Shipped web assets are local first-party files with no CDN/font imports; runtime dependencies are empty and direct build/test dependencies are pinned. No complete dependency license/SBOM attestation. |
+| G1 schema and normalization | PASS | Strict arl-case/0.1 envelope, canonical hashes, bounded JSON, malformed/unknown/tamper/redaction-path checks. Broader agent event taxonomies are outside this release scope. |
+| G2 sensitive data | PASS | Known credential/bearer redaction, immediate stored-state redaction, bounded payload/aggregate/event metadata, and defensive result copies. General PII detection is unsupported. |
+| G3 recorded replay | PASS | Exact ordered recorded-response replay, divergence/exhaustion checks, and network/tool tripwire. No agent-entrypoint or live replay. |
+| G4 runtime isolation | NOT_TESTED | No sandbox is claimed or included. |
+| G5 policy and CI | PASS | Supported allow-list, declared type, and call-count contracts have real pass/fail CI fixtures; unavailable approval/retry/token/cost evidence returns INSUFFICIENT_EVIDENCE and is not supported as a passing claim. |
+| G6 benchmark | PARTIAL | Versioned synthetic diff-contract assertions only; no external accuracy or model quality. |
+| G7 UI and accessibility | PARTIAL | Real Chromium journey, keyboard focus, and responsive checks pass; independent assistive-technology review pending. |
+| G8 packaging and install | PASS | sdist/wheel, clean isolated wheel install, CLI/assets smoke checks, pip check, and SHA-256 manifest pass in CI. No package index publication. |
+| G9 security and operations | PASS | Local same-origin/session/API guards and capture boundary adversarial tests pass. No production multi-user isolation, malicious same-user process protection, sandbox, or complete PII protection. |
+| G10 release evidence | PARTIAL | CI evidence and checksummed artifacts; no signed packages, tag, or published release. |
 
 ## License
 

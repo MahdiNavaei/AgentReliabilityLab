@@ -210,9 +210,16 @@ class HttpCaptureTests(unittest.TestCase):
         def raises(_arguments):
             raise RuntimeError("secret exception contents")
         self.assertEqual(session.invoke_tool("failing_tool", {}, {"failing_tool": raises}).error_kind, "tool_exception")
-        self.assertIsNone(session.invoke_tool("after_exception", {}, {
-            "after_exception": lambda _arguments: {"ok": True},
-        }).error_kind)
+        thread_results = []
+        thread = threading.Thread(target=lambda: thread_results.append(
+            session.invoke_tool("after_exception", {}, {
+                "after_exception": lambda _arguments: {"ok": True},
+            })
+        ))
+        thread.start()
+        thread.join(timeout=2)
+        self.assertFalse(thread.is_alive(), "capture guard should be released for waiting threads")
+        self.assertIsNone(thread_results[0].error_kind)
         case = session.to_case()
         self.assertEqual(case["events"][0]["response"]["error"]["kind"], "unsupported_tool")
         self.assertEqual(case["events"][1]["response"]["error"], {"kind": "tool_exception", "type": "RuntimeError"})
