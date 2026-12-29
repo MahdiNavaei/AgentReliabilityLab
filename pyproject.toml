@@ -12,6 +12,9 @@ license = { file = "LICENSE" }
 authors = [{ name = "Mahdi Navaei" }]
 dependencies = []
 
+[project.optional-dependencies]
+workbench-test = ["playwright==1.51.0"]
+
 [project.scripts]
 arl = "agent_reliability_lab.cli:main"
 
@@ -23,3 +26,6 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+agent_reliability_lab = ["web/*.html", "web/*.css", "web/*.js"]

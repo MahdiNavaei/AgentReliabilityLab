@@ -8,6 +8,7 @@ import argparse
 
 from .core import CaseError, diff_cases, import_case, make_case, read_bounded_json, read_case, replay, write_case
 from .policy import evaluate, load_policy, render_report
+from .workbench import serve
 
 
 def _write_report(path: str, data: str) -> None:
@@ -44,6 +45,9 @@ def main(argv: list[str] | None = None) -> int:
     pol.add_argument("--policy", required=True)
     pol.add_argument("--format", choices=("json", "junit", "markdown"), default="json")
     pol.add_argument("--output", help="write report to a new file; refuses overwrite")
+    work = sub.add_parser("workbench", help="run the local-only browser workbench")
+    work.add_argument("--store", default="./arl-cases", help="directory for validated local case JSON")
+    work.add_argument("--port", type=int, default=8765)
     args = parser.parse_args(argv)
     try:
         if args.command == "capture":
@@ -75,6 +79,8 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(replay(case, requests), indent=2, ensure_ascii=False))
         elif args.command == "diff":
             print(json.dumps(diff_cases(read_case(args.baseline), read_case(args.candidate)), indent=2))
+        elif args.command == "workbench":
+            serve(args.store, args.port)
         elif args.command == "policy":
             report = evaluate(read_case(args.case), load_policy(args.policy))
             rendered = render_report(report, args.format)

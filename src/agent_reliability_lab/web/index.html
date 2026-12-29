@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>AgentReliabilityLab · Local workbench</title>
+  <link rel="stylesheet" href="/assets/app.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to workspace</a>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">ARL</span>
+      <div>
+        <p class="brand-kicker">AGENT RELIABILITY LAB</p>
+        <h1>Local workbench</h1>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="local-status"><span class="status-dot" aria-hidden="true"></span>LOCAL ONLY</span>
+      <button class="icon-button" id="theme-toggle" type="button" aria-label="Use light theme" title="Change color theme">◐</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="library" aria-labelledby="library-heading">
+      <div class="library-head">
+        <div>
+          <p class="eyebrow">EVIDENCE</p>
+          <h2 id="library-heading">Cases</h2>
+        </div>
+        <span class="case-count" id="case-count" aria-label="Number of cases">0</span>
+      </div>
+      <label class="field-label" for="case-search">Search local cases</label>
+      <input id="case-search" class="text-input" type="search" placeholder="Search IDs or provenance">
+      <label class="field-label sort-label" for="case-sort">Sort</label>
+      <select id="case-sort" class="select-input">
+        <option value="newest">Recently stored</option>
+        <option value="oldest">Oldest stored</option>
+        <option value="id">Case ID</option>
+      </select>
+      <div id="case-list" class="case-list" role="list" aria-label="Cases in local store"></div>
+      <p id="case-empty" class="empty-note" hidden>No cases match this search.</p>
+      <div class="library-actions">
+        <button id="create-sample" class="button button-primary button-wide" type="button">Create sample case</button>
+        <button id="create-candidate" class="button button-secondary button-wide" type="button">Create comparison sample</button>
+        <label class="button button-quiet button-wide file-button" for="case-file">Import case JSON</label>
+        <input id="case-file" type="file" accept=".json,.agentcase,application/json" hidden>
+      </div>
+      <p class="privacy-note"><span aria-hidden="true">⌂</span> Stored on this machine. No telemetry or upload.</p>
+    </aside>
+
+    <main id="main-content" class="workspace" tabindex="-1">
+      <div id="global-message" class="notice" role="status" aria-live="polite" hidden></div>
+      <section id="no-case" class="welcome panel" aria-labelledby="welcome-heading">
+        <div class="welcome-icon" aria-hidden="true">↗</div>
+        <p class="eyebrow">LOCAL TRACE REVIEW</p>
+        <h2 id="welcome-heading">Start with a case</h2>
+        <p>Open a validated case from this local store, import a JSON case, or create the synthetic example. The example is labeled and contains no customer data.</p>
+        <button class="button button-primary" type="button" data-action="create-sample">Create synthetic example</button>
+      </section>
+
+      <div id="case-workspace" hidden>
+        <section class="case-heading panel">
+          <div class="case-title-block">
+            <div class="title-line">
+              <p class="eyebrow">CASE INSPECTOR</p>
+              <span id="provenance-badge" class="badge"></span>
+            </div>
+            <h2 id="case-title"></h2>
+            <p id="case-subtitle" class="case-subtitle"></p>
+          </div>
+          <div class="integrity-chip" id="integrity-chip">
+            <span class="integrity-icon" aria-hidden="true">✓</span>
+            <span><strong>Validated</strong><small>Schema + digest</small></span>
+          </div>
+        </section>
+
+        <section class="coverage-banner" aria-label="Evidence limitation">
+          <span class="coverage-icon" aria-hidden="true">i</span>
+          <p><strong>Observed interactions only.</strong> This case format does not record run completeness. A clear check here does not prove that unobserved tools or actions were absent.</p>
+        </section>
+
+        <div class="tablist" role="tablist" aria-label="Case workbench views">
+          <button class="tab active" id="tab-trace" role="tab" type="button" aria-selected="true" aria-controls="panel-trace">Trace</button>
+          <button class="tab" id="tab-compare" role="tab" type="button" aria-selected="false" aria-controls="panel-compare">Compare</button>
+          <button class="tab" id="tab-policy" role="tab" type="button" aria-selected="false" aria-controls="panel-policy">Policy</button>
+        </div>
+
+        <section id="panel-trace" class="view-panel" role="tabpanel" aria-labelledby="tab-trace">
+          <div class="trace-layout">
+            <section class="panel timeline-panel" aria-labelledby="timeline-heading">
+              <div class="section-head">
+                <div><p class="eyebrow">ORDERED RECORD</p><h3 id="timeline-heading">Timeline</h3></div>
+                <span class="small-meta" id="event-total"></span>
+              </div>
+              <ol id="timeline" class="timeline"></ol>
+              <p id="timeline-empty" class="empty-note" hidden>No recorded interactions.</p>
+            </section>
+            <section class="panel detail-panel" aria-labelledby="event-heading">
+              <div class="section-head detail-head">
+                <div><p class="eyebrow">SELECTED EVIDENCE</p><h3 id="event-heading">Choose a step</h3></div>
+                <span id="event-kind" class="event-kind"></span>
+              </div>
+              <div id="event-placeholder" class="detail-empty">Select an event to inspect its request, recorded response, and integrity digests.</div>
+              <div id="event-data" class="event-data" hidden>
+                <section class="data-section">
+                  <h4>Recorded request</h4>
+                  <pre id="event-request" class="code-block"></pre>
+                </section>
+                <section class="data-section">
+                  <h4>Recorded response</h4>
+                  <pre id="event-response" class="code-block"></pre>
+                </section>
+                <details class="evidence-details">
+                  <summary>Integrity evidence</summary>
+                  <dl id="event-digests"></dl>
+                </details>
+              </div>
+            </section>
+          </div>
+          <section class="action-strip panel" aria-labelledby="replay-heading">
+            <div class="action-copy">
+              <p class="eyebrow">SAFE REPLAY</p>
+              <h3 id="replay-heading">Recorded responses</h3>
+              <p>Matches the full ordered request stream and returns local recorded values only. It cannot run an agent or call a live tool.</p>
+            </div>
+            <div class="action-controls">
+              <button id="run-replay" class="button button-primary" type="button">Run recorded replay</button>
+              <div id="replay-result" class="result-box" role="status" aria-live="polite" hidden></div>
+            </div>
+          </section>
+        </section>
+
+        <section id="panel-compare" class="view-panel" role="tabpanel" aria-labelledby="tab-compare" hidden>
+          <section class="panel compare-panel">
+            <div class="section-head">
+              <div><p class="eyebrow">DETERMINISTIC DIFF</p><h3>Compare cases</h3></div>
+              <span class="small-meta">Ordered interactions</span>
+            </div>
+            <p class="panel-intro">Aligns observed interactions by sequence and compares boundary, operation, request, and response digests. Event IDs and local timestamps do not affect this slice.</p>
+            <div class="compare-controls">
+              <div><label class="field-label" for="baseline-case">Baseline</label><select class="select-input" id="baseline-case"></select></div>
+              <span class="compare-arrow" aria-hidden="true">→</span>
+              <div><label class="field-label" for="candidate-case">Candidate</label><select class="select-input" id="candidate-case"></select></div>
+              <button id="run-diff" class="button button-primary" type="button">Compare cases</button>
+            </div>
+            <div id="diff-result" class="diff-result" role="status" aria-live="polite" hidden></div>
+          </section>
+        </section>
+
+        <section id="panel-policy" class="view-panel" role="tabpanel" aria-labelledby="tab-policy" hidden>
+          <section class="panel policy-panel">
+            <div class="section-head">
+              <div><p class="eyebrow">DECLARED CONTRACT</p><h3>Policy check</h3></div>
+              <span class="small-meta">arl-policy/0.1</span>
+            </div>
+            <p class="panel-intro">Checks allow-listed tool names, a small argument type contract, and observed tool-call count. Unsupported evidence returns an explicit insufficient result.</p>
+            <label class="field-label" for="policy-json">Policy JSON</label>
+            <textarea id="policy-json" class="policy-editor" spellcheck="false" aria-describedby="policy-help"></textarea>
+            <p id="policy-help" class="help-text">Policy text is parsed as data. The workbench never executes policy content.</p>
+            <div class="policy-actions">
+              <button id="run-policy" class="button button-primary" type="button">Evaluate observed trace</button>
+              <button id="download-report" class="button button-secondary" type="button" hidden>Download JSON report</button>
+            </div>
+            <div id="policy-result" class="policy-result" role="status" aria-live="polite" hidden></div>
+          </section>
+        </section>
+      </div>
+    </main>
+  </div>
+  <footer class="footer"><span>AgentReliabilityLab · local workbench</span><span>Recorded data stays in the selected local store.</span></footer>
+</body>
+</html>

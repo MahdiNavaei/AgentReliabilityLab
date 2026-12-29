@@ -9,16 +9,18 @@ permissions:
   contents: read
 
 jobs:
-  test-and-policy-gate:
+  test-policy-and-workbench:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install package
-        run: python -m pip install .
-      - name: Run foundation and policy tests
+      - name: Install package and browser test dependency
+        run: python -m pip install '.[workbench-test]'
+      - name: Install Chromium for real browser checks
+        run: python -m playwright install --with-deps chromium
+      - name: Run foundation, policy, and API security tests
         run: python -m unittest discover -s tests -v
       - name: Exercise capture, import, validation, replay and diff
         run: |
@@ -42,3 +44,13 @@ jobs:
           test "$status" -eq 1
           python -c "import json; assert json.load(open('/tmp/arl-policy-pass-report.json'))['status'] == 'PASS'"
           python -c "import xml.etree.ElementTree as E; assert int(E.parse('/tmp/arl-policy-fail-report.xml').getroot().attrib['failures']) == 1"
+      - name: Run real Chromium workbench journey and collect screenshots
+        run: python tests/e2e_workbench.py artifacts
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: workbench-browser-evidence
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
