@@ -78,7 +78,7 @@ CI runs the full unit/API suite, CLI and policy fixtures, and a real Chromium wo
 - **G4 runtime isolation:** not tested; no sandbox runner.
 - **G5 policy/CI:** partial; allow-list/schema/tool-count gate plus synthetic CI pass/fail fixtures; approval and retry/token/cost evidence unavailable.
 - **G6 benchmark:** not tested.
-- **G7 UI accessibility/E2E:** workbench and automated Chromium journeys implemented; pending green CI browser run and independent accessibility review.
+- **G7 UI accessibility/E2E:** automated Chromium journey and responsive checks pass in CI; independent assistive-technology review remains pending.
 - **G8 packaging/install:** partial; local package installation in CI, no published distribution or independent clean install.
 - **G9 security/operations:** partial; focused adversarial and API boundary tests, no independent review.
 - **G10 release evidence:** not passed; branch remains a draft, not a release.

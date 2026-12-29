@@ -1,6 +1,6 @@
 # Developer workbench and UI/UX specification
 
-Status: a functional local developer workbench is implemented; see the current CI run and its screenshot artifact before treating UI acceptance as passed. Target remains a polished, compact, professional developer console. English-first for international adoption; architecture supports RTL/locale expansion. Keyboard and screen-reader access are mandatory.
+Status: the functional local developer workbench passed its automated Chromium journey and responsive checks in CI. Independent assistive-technology review remains pending. Target remains a polished, compact, professional developer console. English-first for international adoption; architecture supports RTL/locale expansion. Keyboard and screen-reader access are mandatory.
 
 ## Implemented slice
 - **Cases**: local searchable list with stored-order and ID sorting, explicit synthetic/recorded-mock provenance, sample creation, and validated case import.
