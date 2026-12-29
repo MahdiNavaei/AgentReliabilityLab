@@ -93,6 +93,8 @@ class HttpCaptureTests(unittest.TestCase):
             result = session.chat_completion(self.endpoint, payload, api_key="loopback-key")
         self.assertEqual(result.status, 200)
         self.assertIsNone(result.error_kind)
+        self.assertIsNotNone(result.body)
+        result.body["choices"][0]["message"]["content"] = "caller mutation"
         self.assertEqual(_DeterministicHandler.received_body["model"], "mock-model")
         self.assertEqual(_DeterministicHandler.received_authorization, "Bearer loopback-key")
 
@@ -107,11 +109,13 @@ class HttpCaptureTests(unittest.TestCase):
         )
         self.assertIsNone(tool.error_kind)
         self.assertEqual(tool.value["status"], "shipped")
+        tool.value["api_key"] = "test_secret"
+        tool.value["status"] = "caller mutation"
         self.assertEqual(called, [{"order_id": "DEMO-104", "api_key": "argument-secret"}])
 
         retained = canonical(session._interactions).decode("utf-8")
-        for secret in ("loopback-key", "request-secret", "tool-secret", "argument-secret"):
-            self.assertNotIn(secret, retained, "session must redact before retaining interaction values")
+        for secret in ("loopback-key", "request-secret", "tool-secret", "argument-secret", "test_secret", "caller mutation"):
+            self.assertNotIn(secret, retained, "session must not retain secrets or caller mutations")
         case = session.to_case()
         validate_case(case)
         self.assertEqual(case["provenance"], {"kind": "recorded_mock", "source": "local-capture-deterministic-mock"})
@@ -122,7 +126,9 @@ class HttpCaptureTests(unittest.TestCase):
         self.assertEqual(case["events"][0]["operation"], "chat.completions")
         self.assertEqual(case["events"][0]["response"]["status"], 200)
         self.assertEqual(case["events"][0]["response"]["body"]["choices"][0]["finish_reason"], "tool_calls")
+        self.assertIsNone(case["events"][0]["response"]["body"]["choices"][0]["message"]["content"])
         self.assertEqual(case["events"][1]["response"]["result"]["status"], "shipped")
+        validate_case(case)
         encoded = canonical(case).decode("utf-8")
         for secret in ("loopback-key", "request-secret", "tool-secret", "argument-secret"):
             self.assertNotIn(secret, encoded)
@@ -204,10 +210,15 @@ class HttpCaptureTests(unittest.TestCase):
         def raises(_arguments):
             raise RuntimeError("secret exception contents")
         self.assertEqual(session.invoke_tool("failing_tool", {}, {"failing_tool": raises}).error_kind, "tool_exception")
+        self.assertIsNone(session.invoke_tool("after_exception", {}, {
+            "after_exception": lambda _arguments: {"ok": True},
+        }).error_kind)
         case = session.to_case()
         self.assertEqual(case["events"][0]["response"]["error"]["kind"], "unsupported_tool")
         self.assertEqual(case["events"][1]["response"]["error"], {"kind": "tool_exception", "type": "RuntimeError"})
+        self.assertEqual(case["events"][2]["response"]["result"], {"ok": True})
         self.assertNotIn("secret exception contents", canonical(case).decode("utf-8"))
+        validate_case(case)
 
     def test_async_tool_result_is_explicitly_unsupported(self):
         session = CaptureSession()
@@ -279,6 +290,24 @@ class HttpCaptureTests(unittest.TestCase):
         with self.assertRaisesRegex(CaseError, "observation"):
             CaptureSession(observation="attested_live_inference")
 
+
+    def test_reentrant_tool_capture_is_rejected_before_inner_effect(self):
+        session = CaptureSession(max_events=1)
+        effects = []
+        def inner(_arguments):
+            effects.append("inner")
+            return {"result": "must not run"}
+        def outer(_arguments):
+            effects.append("outer")
+            return session.invoke_tool("inner", {}, {"inner": inner}).value
+        result = session.invoke_tool("outer", {}, {"outer": outer})
+        self.assertEqual(result.error_kind, "tool_exception")
+        self.assertEqual(effects, ["outer"])
+        self.assertEqual(session.interactions, 1)
+        case = session.to_case()
+        validate_case(case)
+        self.assertEqual(case["events"][0]["operation"], "outer")
+        self.assertEqual(case["events"][0]["response"]["error"]["kind"], "tool_exception")
 
 if __name__ == "__main__":
     unittest.main()

@@ -6,6 +6,7 @@ enters this module or invokes the network or a captured handler.
 from __future__ import annotations
 
 import http.client
+from contextlib import contextmanager
 import inspect
 import ipaddress
 import re
@@ -133,6 +134,7 @@ class CaptureSession:
         self._payload_bytes = _CAPTURE_CASE_OVERHEAD
         self._blocked_reason: str | None = None
         self._lock = threading.RLock()
+        self._capture_local = threading.local()
 
     @property
     def interactions(self) -> int:
@@ -143,6 +145,19 @@ class CaptureSession:
     def blocked_reason(self) -> str | None:
         with self._lock:
             return self._blocked_reason
+
+    @contextmanager
+    def _capture_guard(self):
+        if getattr(self._capture_local, "active", False):
+            raise CaseError("reentrant capture is unsupported; no side effect invoked")
+        with self._lock:
+            if getattr(self._capture_local, "active", False):
+                raise CaseError("reentrant capture is unsupported; no side effect invoked")
+            self._capture_local.active = True
+            try:
+                yield
+            finally:
+                self._capture_local.active = False
 
     def _reject_before_effect(self, reason: str) -> None:
         self._blocked_reason = reason
@@ -270,7 +285,7 @@ class CaptureSession:
         ):
             raise CaseError("API key is invalid")
 
-        with self._lock:
+        with self._capture_guard():
             seq, stored_request, request_paths, request_size = self._preflight(
                 {"endpoint": path, "body": request_copy}
             )
@@ -325,7 +340,7 @@ class CaptureSession:
             if finish_error is not None:
                 return ModelResult(status=status, body=None, error_kind=finish_error)
             if "body" in stored_response:
-                return ModelResult(status=status, body=stored_response["body"], error_kind=None)
+                return ModelResult(status=status, body=_json_copy(stored_response["body"], "captured response"), error_kind=None)
             if "transport_error" in stored_response:
                 return ModelResult(status=None, body=None, error_kind=stored_response["transport_error"]["kind"])
             return ModelResult(
@@ -345,7 +360,7 @@ class CaptureSession:
         if not isinstance(arguments_copy, dict):
             raise CaseError("tool arguments must be an object")
 
-        with self._lock:
+        with self._capture_guard():
             seq, stored_request, request_paths, request_size = self._preflight(arguments_copy)
             handler = registry.get(name) if isinstance(registry, Mapping) else None
             response: dict[str, Any]
@@ -387,7 +402,7 @@ class CaptureSession:
             if finish_error is not None:
                 return ToolResult(value=None, error_kind=finish_error)
             if "result" in stored_response:
-                return ToolResult(value=stored_response["result"], error_kind=None)
+                return ToolResult(value=_json_copy(stored_response["result"], "captured tool result"), error_kind=None)
             if "error" in stored_response:
                 return ToolResult(value=None, error_kind=stored_response["error"]["kind"])
             return ToolResult(value=None, error_kind=stored_response["capture_error"]["kind"])
