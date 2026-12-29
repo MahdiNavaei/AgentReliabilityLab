@@ -38,7 +38,7 @@ class FoundationTests(unittest.TestCase):
         self.assertEqual(result["normalized_fields"], ["/events/0/request/token"])
 
     def test_replay_requires_exact_envelope_even_for_null_recorded_request(self):
-        case = fixture_case(request=None)
+        case = make_case([{"boundary": "tool", "operation": "lookup", "request": None, "response": {"result": "ok"}}], source="unit-test", provenance="recorded_mock")
         with self.assertRaisesRegex(ReplayError, "exactly boundary"):
             replay(case, [{"boundary": "tool", "operation": "lookup"}])
         result = replay(case, [{"boundary": "tool", "operation": "lookup", "request": None}])
