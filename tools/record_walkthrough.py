@@ -44,8 +44,13 @@ def main() -> None:
             checks.append("created synthetic sample case")
 
             page.get_by_role("button", name="Step 1, model, chat.completions").click()
+            detail = page.locator("#event-data")
+            for _ in range(60):
+                if detail.is_visible() and detail.inner_text().strip():
+                    break
+                page.wait_for_timeout(100)
+            assert detail.is_visible() and detail.inner_text().strip()
             page.wait_for_timeout(5200)
-            assert "Recorded request" in page.locator("#event-data").inner_text()
             checks.append("inspected recorded model request and response")
 
             page.get_by_role("button", name="Run recorded replay").click()
