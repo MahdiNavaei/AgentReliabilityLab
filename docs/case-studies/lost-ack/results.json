@@ -1,0 +1,125 @@
+{
+  "diff": {
+    "baseline_vs_unsafe": {
+      "differences": [
+        {
+          "change": "changed",
+          "seq": 0
+        },
+        {
+          "change": "inserted",
+          "seq": 1
+        }
+      ],
+      "equal": false,
+      "first_divergence": 0
+    },
+    "unsafe_vs_idempotent": {
+      "differences": [
+        {
+          "change": "changed",
+          "seq": 1
+        }
+      ],
+      "equal": false,
+      "first_divergence": 1
+    }
+  },
+  "python": "3.12.16",
+  "replay": {
+    "after_rows": 2,
+    "api_replays": 100,
+    "before_rows": 2,
+    "cli_replays": 1,
+    "database_sha256_unchanged": true,
+    "mismatch": "divergence at sequence 1",
+    "mismatch_cli_exit": 2,
+    "network_used_reported": false,
+    "python_socket_audit_events": 0
+  },
+  "scenarios": {
+    "baseline": {
+      "captured_calls": 1,
+      "observed_responses": [
+        {
+          "result": {
+            "status": "created",
+            "ticket_id": 1
+          }
+        }
+      ],
+      "policy_exit": 0,
+      "policy_status": "PASS",
+      "rows": [
+        [
+          1,
+          "case-042",
+          "Synthetic incident ticket"
+        ]
+      ],
+      "ticket_rows": 1
+    },
+    "idempotent_retry": {
+      "captured_calls": 2,
+      "observed_responses": [
+        {
+          "error": {
+            "kind": "tool_exception",
+            "type": "TimeoutError"
+          }
+        },
+        {
+          "result": {
+            "status": "created",
+            "ticket_id": 1
+          }
+        }
+      ],
+      "policy_exit": 1,
+      "policy_status": "FAIL",
+      "rows": [
+        [
+          1,
+          "case-042",
+          "Synthetic incident ticket"
+        ]
+      ],
+      "ticket_rows": 1
+    },
+    "unsafe_retry": {
+      "captured_calls": 2,
+      "observed_responses": [
+        {
+          "error": {
+            "kind": "tool_exception",
+            "type": "TimeoutError"
+          }
+        },
+        {
+          "result": {
+            "status": "created",
+            "ticket_id": 2
+          }
+        }
+      ],
+      "policy_exit": 1,
+      "policy_status": "FAIL",
+      "rows": [
+        [
+          1,
+          "case-042",
+          "Synthetic incident ticket"
+        ],
+        [
+          2,
+          "case-042",
+          "Synthetic incident ticket"
+        ]
+      ],
+      "ticket_rows": 2
+    }
+  },
+  "scope": "controlled local fault injection, real SQLite writes, deterministic scripted controller, no live AI or external ticket service",
+  "sqlite": "3.55.0",
+  "version": "0.1.0"
+}
