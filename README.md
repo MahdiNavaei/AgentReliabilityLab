@@ -8,6 +8,12 @@ Karnamag (کارنامگ) draws its name from Middle Persian for a record of dee
 
 > **Scope: v0.1 local preview, not production-ready.** This version includes a local browser workbench, an opt-in loopback OpenAI-compatible HTTP capture boundary, explicit registered-tool capture, and a synthetic contract benchmark. It does not perform real model inference, connect to remote providers, run an agent, or provide a sandbox.
 
+## 48-second real runtime demo
+
+[Watch/download the MP4 walkthrough](https://github.com/MahdiNavaei/Karnamag/releases/download/v0.1.0-preview/Karnamag-v0.1.0-real-walkthrough.mp4) · [Release and recording provenance](https://github.com/MahdiNavaei/Karnamag/releases/tag/v0.1.0-preview)
+
+Recorded directly from the installed preview wheel in Chromium using synthetic fixtures. Includes trace inspection, recorded-only replay with no network, deterministic comparison and observed-trace policy evaluation. No live model inference.
+
 ## Quickstart
 
 Requires Python 3.11+. The runtime has no third-party dependencies. The optional browser-test dependency is pinned in `pyproject.toml`.
