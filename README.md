@@ -18,6 +18,8 @@ Recorded directly from the installed preview wheel in Chromium using synthetic f
 
 ## Quickstart
 
+**Case study evidence:** [Reproduce a lost acknowledgement and duplicate ticket](docs/case-studies/lost-ack/README.md) using an actual local SQLite mutation, fault injection, recorded-only replay and a destination-side idempotency fix. Controlled experiment; no live LLM or external service.
+
 [Try a reproducible agent regression test](docs/11-reproduce-agent-regression.md): compare synthetic traces, observe a mismatch, and turn an observed policy check into a CI gate. Commands independently verified against the released wheel.
 
 Requires Python 3.11+. The runtime has no third-party dependencies. The optional browser-test dependency is pinned in `pyproject.toml`.
