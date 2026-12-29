@@ -8,6 +8,8 @@ Karnamag (کارنامگ) draws its name from Middle Persian for a record of dee
 
 > **Scope: v0.1 local preview, not production-ready.** This version includes a local browser workbench, an opt-in loopback OpenAI-compatible HTTP capture boundary, explicit registered-tool capture, and a synthetic contract benchmark. It does not perform real model inference, connect to remote providers, run an agent, or provide a sandbox.
 
+**[Why Karnamag?](docs/why-karnamag.md)** When to choose recorded-only replay, what it proves, and how it complements other agent evaluation and tracing tools.
+
 ## 70-second annotated runtime walkthrough
 
 [![Karnamag recorded-only replay with no network, highlighted in the actual workbench](docs/images/annotated-walkthrough-poster.jpg)](https://github.com/MahdiNavaei/Karnamag/releases/download/v0.1.0-preview/Karnamag-v0.1.0-interactive-walkthrough.mp4)
