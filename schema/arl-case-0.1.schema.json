@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/MahdiNavaei/AgentReliabilityLab/blob/main/schema/arl-case-0.1.schema.json",
+  "title": "AgentReliabilityLab case 0.1",
+  "description": "Strict data-only case envelope. Integrity and semantic relationships are additionally checked by the Python validator.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "case_id", "mode", "provenance", "redaction", "events", "integrity"],
+  "properties": {
+    "schema_version": {"const": "arl-case/0.1"},
+    "case_id": {"type": "string", "format": "uuid"},
+    "mode": {"const": "recorded_fixture"},
+    "provenance": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "source"],
+      "properties": {"kind": {"enum": ["synthetic", "recorded_mock"]}, "source": {"type": "string", "minLength": 1}}
+    },
+    "redaction": {
+      "type": "object", "additionalProperties": false, "required": ["policy", "paths"],
+      "properties": {"policy": {"const": "arl-safe-v1"}, "paths": {"type": "array", "items": {"type": "string"}}}
+    },
+    "events": {"type": "array", "maxItems": 1000, "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["event_id", "seq", "kind", "boundary", "operation", "request", "request_sha256", "response", "response_sha256"],
+      "properties": {
+        "event_id": {"type": "string", "format": "uuid"}, "seq": {"type": "integer", "minimum": 0},
+        "kind": {"const": "interaction"}, "boundary": {"enum": ["model", "tool"]}, "operation": {"type": "string", "minLength": 1},
+        "request": {}, "request_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "response": {}, "response_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    }},
+    "integrity": {
+      "type": "object", "additionalProperties": false, "required": ["algorithm", "digest"],
+      "properties": {"algorithm": {"const": "sha256"}, "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}
+    }
+  }
+}

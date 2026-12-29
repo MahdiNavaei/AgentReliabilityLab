@@ -1,57 +1,58 @@
 # AgentReliabilityLab
 
-**Local-first AI agent reliability engineering: trace, replay, debug, evaluate, and regression-test LLM agents without repeating real-world side effects.**
+**Local-first foundations for validating and replaying recorded AI agent interactions without repeating real-world side effects.**
 
-> **Status: design phase.** This repository contains the product specification, competitor research, architecture, and release gates. It does not yet ship a working SDK, viewer, benchmark, or hosted service.
+> **Status: early foundation, not a public release.** This branch implements a small Python package and CLI for one explicitly labeled JSON fixture adapter. It does not yet include a live SDK adapter, policy engine, benchmark, visual workbench, or sandbox runner.
 
-AgentReliabilityLab is a proposed workbench for teams that build tool-using AI agents. Its goal is to turn failures into portable, privacy-preserving evidence and repeatable tests, so agent updates can be evaluated before release.
+## Quickstart
 
-## Why this matters
+Requires Python 3.11+. The runtime has no third-party dependencies. Build tooling is pinned in `pyproject.toml`.
 
-A final answer may look correct even when an agent reads the wrong record, chooses an unauthorized tool, retries in a loop, or misinterprets a result. Ordinary logs do not establish that a failed run can be reproduced. A production agent needs a record of what actually happened, a safe replay boundary, explicit evaluation criteria, and a release decision supported by evidence.
+```bash
+python -m pip install .
+arl demo --output /tmp/arl-demo.json
+arl validate /tmp/arl-demo.json
+printf '[{"boundary":"model","operation":"chat.completions","request":{"messages":[{"role":"user","content":"Find a synthetic order"}]}},{"boundary":"tool","operation":"lookup_order","request":{"order_id":"DEMO-104"}}]' > /tmp/arl-requests.json
+arl replay /tmp/arl-demo.json --requests /tmp/arl-requests.json
+arl diff /tmp/arl-demo.json /tmp/arl-demo.json
+```
 
-## Intended workflow
+The example is synthetic. `replay` returns the captured response values in order. It does not import recorded code, invoke tools, call providers, or make network requests. A mismatch or missing/extra request exits with an error.
 
-1. **Capture** an authorized agent run: model requests, tool calls, results, errors, timing, and provenance.
-2. **Inspect** a redacted and validated trace in a local timeline; identify the earliest meaningful divergence.
-3. **Replay** captured interactions offline without silently calling live tools or model providers.
-4. **Compare** a baseline against a candidate and evaluate explicit tool/policy contracts.
-5. **Regress**: turn a confirmed failure into a portable fixture and gate a change in CI.
-6. **Report** a shareable evidence bundle with limitations, source hashes and a clear verdict.
+## Fixture workflow
 
-The existing [ReproAgent](https://github.com/MahdiNavaei/ReproAgent) project is a related Apache-2.0 Python core and a candidate integration, not an already integrated dependency. This separate repository plans the reliability lab, user experience, adapters and release-quality workflow. No proprietary employer code or private traces are required.
+`arl capture input.json case.json` normalizes a JSON array of records with `boundary`, `operation`, `request`, and `response`. The default provenance is `recorded_mock`; pass `--provenance synthetic` for fabricated data. This adapter does not observe an agent SDK or prove that a response was actually captured.
 
-## Design priorities
+`arl import case.json --store ./cases` validates the case and writes it under its UUID filename. The importer takes no archive, module, or destination path from case content. Existing files are never overwritten.
 
-- Local-first, portable, framework-neutral artifacts.
-- Explicit distinction between observed traces, recorded-response replay, sandbox execution, and optional live evaluation.
-- Evidence-driven findings; no fabricated benchmark, security claim or test result.
-- First-class developer experience, offline CLI, accessible visual workbench, CI integrations.
-- Respectful interoperability with OpenTelemetry, MCP, LangGraph and OpenAI-compatible endpoints.
+Every case is bounded to 1 MiB and 1,000 events. The canonical JSON schema is [arl-case/0.1](schema/arl-case-0.1.schema.json); the Python validator also checks event order, payload digests, and whole-case integrity. Redaction masks common credential fields and bearer tokens before persistence. Redaction is a conservative filter and does not guarantee removal of all sensitive content.
 
-## Documentation
+## Development
 
-| Document | Purpose |
-|---|---|
-| [Product requirements](docs/01-product-requirements.md) | Users, outcomes, scope and non-goals |
-| [Competitive research](docs/02-competitive-research.md) | Direct competitors, source evidence and decisions |
-| [Architecture](docs/03-architecture.md) | Components, interfaces, deployment and ADRs |
-| [Trace and replay contract](docs/04-trace-replay-contract.md) | Event schema, safety semantics and examples |
-| [Security and privacy](docs/05-security-privacy.md) | Threat model, trust boundaries, redaction and disclosures |
-| [UI/UX specification](docs/06-ui-ux.md) | Workbench navigation, interaction and accessibility |
-| [Evaluation and benchmark](docs/07-evaluation-benchmark.md) | Dataset, metrics, regressions and evidence |
-| [Roadmap and release gates](docs/08-roadmap-release.md) | Work packages and objective acceptance |
-| [Distribution and discoverability](docs/09-distribution-discoverability.md) | GitHub search, docs, demo and adoption |
-| [Commercial model and governance](docs/10-commercial-governance.md) | Sustainable adoption, licensing and maintenance |
+```bash
+python -m unittest discover -s tests -v
+```
 
-## Keywords
+See [the product and architecture docs](docs/03-architecture.md), [trace/replay contract](docs/04-trace-replay-contract.md), [security model](docs/05-security-privacy.md), [UI/UX plan](docs/06-ui-ux.md), and [release gates](docs/08-roadmap-release.md). These remain broader design targets.
 
-AI agents, agentic AI, LLM evaluation, agent debugging, deterministic replay, trace analysis, regression testing, Model Context Protocol (MCP), OpenTelemetry, local-first, AI observability, agent reliability, CI/CD.
+## ReproAgent compatibility
+
+AgentReliabilityLab uses its own `arl-case/0.1` envelope and does not import or depend on ReproAgent. ReproAgent publishes a distinct `agentcase` 0.1 model with UUID event IDs and event types such as `model.request` and `tool.call`. A separately tested explicit mapper is required before claiming interoperability.
+
+## Current release gates
+
+- **G0 scope/licensing:** partial; repository license is Apache-2.0 and this slice uses original code.
+- **G1 schema/normalization:** partial; versioned, bounded JSON envelope and canonical hashes exist; broader event taxonomy is deferred.
+- **G2 sensitive data:** partial; common secret patterns are redacted; no complete PII detector or export review exists.
+- **G3 recorded replay:** partial; strict data-only response projection and mismatch/exhaustion errors exist for fixture cases; no application entrypoint execution.
+- **G4 runtime isolation:** not tested; replay does not execute an application or make network calls.
+- **G5 policy/CI:** not tested beyond package tests and CLI smoke workflow; no policy gate.
+- **G6 benchmark:** not tested.
+- **G7 UI accessibility/E2E:** not tested; no UI.
+- **G8 packaging/install:** partial; local package install is in CI, but no clean external install or published distribution.
+- **G9 security/operations:** partial; focused unit cases only, no independent security review.
+- **G10 release evidence:** not passed; this branch is not a release.
 
 ## License
 
-[Apache License 2.0](LICENSE) applies to original repository material, subject to third-party notices and rights.
-
-## Maintainer
-
-[Mahdi Navaei](https://github.com/MahdiNavaei). Research and design are in progress. Proposed implementation is tracked in the roadmap; feedback on the design is welcome.
+Apache-2.0. See [LICENSE](LICENSE).
