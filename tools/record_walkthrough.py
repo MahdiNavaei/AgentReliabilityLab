@@ -57,6 +57,12 @@ def main() -> None:
             page.locator("#replay-result").wait_for()
             replay_text = page.locator("#replay-result").inner_text()
             assert "Network used: no" in replay_text and "shipped" in replay_text
+            # Show the actual result in the recording rather than leaving it below the fold.
+            replay_result = page.locator("#replay-result")
+            replay_result.scroll_into_view_if_needed()
+            page.wait_for_timeout(700)
+            box = replay_result.bounding_box()
+            assert box and box["y"] >= 0 and box["y"] + box["height"] <= 900
             page.wait_for_timeout(5200)
             checks.append("ran recorded-only replay; visible network used: no and synthetic shipped result")
 
