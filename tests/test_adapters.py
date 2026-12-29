@@ -170,10 +170,12 @@ class HttpCaptureTests(unittest.TestCase):
 
         _DeterministicHandler.do_POST = _oversized_response
         try:
-            with self.assertRaisesRegex(CaseError, "HTTP response exceeds"):
-                session.chat_completion(
-                    self.endpoint, {"model": "mock-model", "messages": []},
-                )
+            oversized = session.chat_completion(
+                self.endpoint, {"model": "mock-model", "messages": []},
+            )
+            self.assertEqual(oversized.error_kind, "response_too_large")
+            self.assertEqual(session.to_case()["events"][0]["response"],
+                             {"capture_error": {"kind": "response_too_large"}})
         finally:
             _DeterministicHandler.do_POST = _original_do_post
 
@@ -237,8 +239,10 @@ class HttpCaptureTests(unittest.TestCase):
             effects.append(arguments["index"])
             return {"value": "x" * 60_000}
         while session.blocked_reason is None:
-            result = session.invoke_tool("bulk", {"index": len(effects)}, {"bulk": handler})
-            if result.error_kind is not None:
+            try:
+                session.invoke_tool("bulk", {"index": len(effects)}, {"bulk": handler})
+            except CaseError as exc:
+                self.assertIn("aggregate capture capacity exhausted", str(exc))
                 break
         count = len(effects)
         self.assertGreater(count, 0)
