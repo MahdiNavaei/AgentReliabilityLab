@@ -98,6 +98,15 @@ def loads_json(data: str | bytes, *, max_bytes: int = MAX_INPUT_BYTES) -> Any:
         raise CaseError("invalid UTF-8 JSON input") from exc
 
 
+def loads_case(data: str | bytes) -> dict[str, Any]:
+    """Load one bounded case and apply the same strict validator used for imports."""
+    obj = loads_json(data, max_bytes=MAX_CASE_BYTES)
+    if not isinstance(obj, dict):
+        raise CaseError("case root must be an object")
+    validate_case(obj)
+    return obj
+
+
 def _depth(value: Any, level: int = 0) -> None:
     if level > MAX_DEPTH:
         raise CaseError("JSON nesting exceeds the maximum depth")
@@ -320,6 +329,8 @@ def replay(case: dict[str, Any], requests: list[dict[str, Any]]) -> dict[str, An
     validate_case(case)
     if not isinstance(requests, list):
         raise ReplayError("replay requests must be an array")
+    if len(canonical(requests)) > MAX_INPUT_BYTES:
+        raise ReplayError(f"replay requests exceed {MAX_INPUT_BYTES} bytes")
     if len(requests) != len(case["events"]):
         raise ReplayError(f"interaction count mismatch: recorded={len(case['events'])}, requested={len(requests)}")
     outputs: list[Any] = []
@@ -329,6 +340,7 @@ def replay(case: dict[str, Any], requests: list[dict[str, Any]]) -> dict[str, An
             raise ReplayError(f"request {seq} must contain exactly boundary, operation, request")
         if request["boundary"] not in ("model", "tool") or not _safe_label(request["operation"]):
             raise ReplayError(f"request {seq} has unsupported boundary or operation")
+        _depth(request["request"])
         normalized, paths = _redact(request["request"], f"/events/{seq}/request")
         _depth(normalized)
         if len(canonical(normalized)) > MAX_VALUE_BYTES:
