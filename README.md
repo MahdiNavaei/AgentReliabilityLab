@@ -8,13 +8,13 @@ Karnamag (کارنامگ) draws its name from Middle Persian for a record of dee
 
 > **Scope: v0.1 local preview, not production-ready.** This version includes a local browser workbench, an opt-in loopback OpenAI-compatible HTTP capture boundary, explicit registered-tool capture, and a synthetic contract benchmark. It does not perform real model inference, connect to remote providers, run an agent, or provide a sandbox.
 
-## 48-second guided runtime demo
+## 70-second annotated runtime walkthrough
 
-[![Karnamag actual workbench showing recorded-only replay with no network, with English guide and focus markers](docs/images/guided-demo-poster.jpg)](https://github.com/MahdiNavaei/Karnamag/releases/download/v0.1.0-preview/Karnamag-v0.1.0-guided-demo.mp4)
+[![Karnamag recorded-only replay with no network, highlighted in the actual workbench](docs/images/annotated-walkthrough-poster.jpg)](https://github.com/MahdiNavaei/Karnamag/releases/download/v0.1.0-preview/Karnamag-v0.1.0-interactive-walkthrough.mp4)
 
-[Watch/download the Full HD guided demo](https://github.com/MahdiNavaei/Karnamag/releases/download/v0.1.0-preview/Karnamag-v0.1.0-guided-demo.mp4) · [Original unannotated recording](https://github.com/MahdiNavaei/Karnamag/releases/download/v0.1.0-preview/Karnamag-v0.1.0-real-walkthrough.mp4) · [Release and provenance](https://github.com/MahdiNavaei/Karnamag/releases/tag/v0.1.0-preview)
+[Watch/download the main walkthrough](https://github.com/MahdiNavaei/Karnamag/releases/download/v0.1.0-preview/Karnamag-v0.1.0-interactive-walkthrough.mp4) · [48-second guided edit](https://github.com/MahdiNavaei/Karnamag/releases/download/v0.1.0-preview/Karnamag-v0.1.0-guided-demo.mp4) · [Original unannotated recording](https://github.com/MahdiNavaei/Karnamag/releases/download/v0.1.0-preview/Karnamag-v0.1.0-real-walkthrough.mp4) · [Release and provenance](https://github.com/MahdiNavaei/Karnamag/releases/tag/v0.1.0-preview)
 
-Recorded directly from the installed preview wheel in Chromium using synthetic fixtures. Includes trace inspection, recorded-only replay with no network, deterministic comparison and observed-trace policy evaluation. No live model inference.
+Recorded directly from the installed preview wheel in Chromium using synthetic fixtures. Brief pauses, English callouts and arrows highlight the actual UI controls and evidence, then the original workflow resumes. Includes trace inspection, recorded-only replay with no network, deterministic comparison and observed-trace policy evaluation. Original instrumental background music; no live model inference.
 
 ## Quickstart
 
