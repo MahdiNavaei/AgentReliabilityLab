@@ -231,6 +231,12 @@ class HttpCaptureTests(unittest.TestCase):
 
     def test_event_capacity_rejects_before_the_next_handler_effect(self):
         session = CaptureSession(max_events=2)
+        with self.assertRaises(AttributeError):
+            session.max_events = 10_000
+        with self.assertRaises(AttributeError):
+            session.source = "changed"
+        with self.assertRaises(AttributeError):
+            session.observation = "attested_live_inference"
         effects = []
         def handler(arguments):
             effects.append(arguments)

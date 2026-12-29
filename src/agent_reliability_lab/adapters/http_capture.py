@@ -125,9 +125,9 @@ class CaptureSession:
             raise CaseError("observation must be deterministic_mock or caller_declared_local_inference")
         if type(max_events) is not int or not 1 <= max_events <= MAX_EVENT_COUNT:
             raise CaseError(f"max_events must be between 1 and {MAX_EVENT_COUNT}")
-        self.observation = observation
-        self.source = _OBSERVATION_SOURCE[observation]
-        self.max_events = max_events
+        self._observation = observation
+        self._source = _OBSERVATION_SOURCE[observation]
+        self._max_events = max_events
         self._interactions: list[dict[str, Any]] = []
         self._redaction_paths: list[str] = []
         self._redaction_bytes = 2
@@ -135,6 +135,18 @@ class CaptureSession:
         self._blocked_reason: str | None = None
         self._lock = threading.RLock()
         self._capture_local = threading.local()
+
+    @property
+    def observation(self) -> str:
+        return self._observation
+
+    @property
+    def source(self) -> str:
+        return self._source
+
+    @property
+    def max_events(self) -> int:
+        return self._max_events
 
     @property
     def interactions(self) -> int:
