@@ -24,7 +24,7 @@ def _write_report(path: str, data: str) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="arl", description="Validate and replay local recorded agent interactions.")
+    parser = argparse.ArgumentParser(prog="arl", description="Karnamag: validate and replay local recorded agent interactions.")
     sub = parser.add_subparsers(dest="command", required=True)
     capture = sub.add_parser("capture", help="normalize a recorded/mock interaction JSON file")
     capture.add_argument("input")

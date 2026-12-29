@@ -1,4 +1,4 @@
-# Product requirements: AgentReliabilityLab
+# Product requirements: Karnamag
 
 **Version:** 0.1 design · **Date:** 2026-12-29 · **Implementation:** planned
 

@@ -2,7 +2,7 @@
 
 Evidence snapshot: 2026-12-29. Public repository metadata, directories, selected implementation files and documentation were inspected. No peer project was executed in this review. Stars are a point-in-time activity signal, not adoption or correctness metrics. Features and shortcomings below are scope-specific, not exhaustive.
 
-| Project | Snapshot stars / license | Observed idea | Decision for AgentReliabilityLab |
+| Project | Snapshot stars / license | Observed idea | Decision for Karnamag |
 |---|---:|---|---|
 | [AgentReplay](https://github.com/ritankarsaha/AgentReplay) | 124 / SDK Apache-2.0; hosted parts restricted | [Replay runner](https://github.com/ritankarsaha/AgentReplay/blob/main/agentreplay/replay/runner.py), [priority gate](https://github.com/ritankarsaha/AgentReplay/blob/main/agentreplay/regression/gate.py), [CI action](https://github.com/ritankarsaha/AgentReplay/blob/main/.github/actions/agentreplay-gate/action.yml). | Direct competitor. Use portable fixture-to-test workflow and explicit insufficient evidence; keep offline mode independent of hosted ingest. |
 | [Agent Replay](https://github.com/agent-experience/agent-replay) | 0 / Apache-2.0 | [Detector registry](https://github.com/agent-experience/agent-replay/blob/main/agent_replay/analysis/detectors.py) implements heuristic findings. | Pluggable deterministic taxonomy, evidence and uncertainty. |

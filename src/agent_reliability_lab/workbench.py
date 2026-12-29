@@ -282,7 +282,7 @@ def make_server(store: str | Path, port: int = 8765) -> WorkbenchServer:
 
 def serve(store: str | Path, port: int = 8765) -> None:
     server = make_server(store, port)
-    print(f"AgentReliabilityLab workbench: http://127.0.0.1:{server.server_port}")
+    print(f"Karnamag workbench: http://127.0.0.1:{server.server_port}")
     print("Local-only. Press Ctrl+C to stop.")
     try:
         server.serve_forever(poll_interval=0.25)

@@ -152,7 +152,7 @@ def render_report(report: dict[str, Any], fmt: str) -> str:
         return json.dumps(report, indent=2, ensure_ascii=False, sort_keys=True) + "\n"
     if fmt == "markdown":
         lines = [
-            "# AgentReliabilityLab policy report", "",
+            "# Karnamag policy report", "",
             f"- **Status:** {report['status']}",
             f"- **Scope:** {report['scope']}",
             f"- **Case:** {report['case_id']}",

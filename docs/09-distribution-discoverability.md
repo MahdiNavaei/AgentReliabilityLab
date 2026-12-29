@@ -3,9 +3,9 @@
 Goal: help relevant AI platform engineers and researchers discover a real, useful open-source project. Avoid keyword stuffing, fabricated users, artificial stars or unsupported claims.
 
 ## Repository metadata proposal
-- Name: AgentReliabilityLab (clear purpose, distinct from existing ReproAgent).
-- Description: Local-first AI agent debugging, trace replay, MCP policy validation, LLM evaluation and CI regression testing.
-- Topics: ai-agents, agentic-ai, llm, llm-evaluation, agent-evaluation, agent-testing, agent-debugging, deterministic-replay, regression-testing, ai-observability, opentelemetry, mcp, devtools, mlops, python, local-first, ci-cd, ai-safety.
+- Name: Karnamag (کارنامگ); inspired by the Middle Persian record of deeds. Subtitle: AI Agent Replay & Regression Testing. Formerly AgentReliabilityLab; retain the `arl` CLI and existing API/schema identifiers.
+- Description: Local-first AI agent trace replay, debugging, recorded tool-call policy validation and CI regression testing. No live calls during replay.
+- Topics: ai-agents, agentic-ai, llm, agent-evaluation, agent-testing, agent-debugging, deterministic-replay, regression-testing, ai-observability, devtools, mlops, python, local-first, ci-cd, ai-safety.
 - Public README front matter: first paragraph answers problem, audience, intended workflow, status and quick link. Use natural language. Do not claim shipped features until shipped.
 
 GitHub indexes repository names, descriptions, topics and README search; [GitHub topics](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/classifying-your-repository-with-topics) and [repository search](https://docs.github.com/en/search-github/searching-on-github/searching-for-repositories) describe this. Topics are public; use only relevant terms. Indexing and ranking are not guaranteed.

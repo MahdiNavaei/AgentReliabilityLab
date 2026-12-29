@@ -1,6 +1,10 @@
-# AgentReliabilityLab
+# Karnamag
 
-**Local-first foundations for validating and replaying recorded AI agent interactions without repeating real-world side effects.**
+**AI Agent Replay & Regression Testing**
+
+Local-first foundations for validating and replaying recorded AI agent interactions without repeating real-world side effects.
+
+Karnamag (کارنامگ) draws its name from Middle Persian for a record of deeds. Formerly AgentReliabilityLab, the project retains the `arl` command, Python import and versioned case/policy schemas for backwards compatibility.
 
 > **Status: early foundation, not a public release.** This branch includes a local browser workbench, an opt-in loopback OpenAI-compatible HTTP capture boundary, explicit registered-tool capture, and a synthetic contract benchmark. It does not perform real model inference, connect to remote providers, run an agent, or provide a sandbox.
 
@@ -83,7 +87,7 @@ SHA-256 values here detect accidental or unsophisticated alteration. They are se
 
 ## ReproAgent compatibility
 
-AgentReliabilityLab uses its own `arl-case/0.1` envelope and does not import or depend on ReproAgent. ReproAgent publishes a distinct `agentcase` 0.1 model. A separately tested explicit mapper is required before claiming interoperability.
+Karnamag uses its own `arl-case/0.1` envelope and does not import or depend on ReproAgent. ReproAgent publishes a distinct `agentcase` 0.1 model. A separately tested explicit mapper is required before claiming interoperability.
 
 ## Development
 
@@ -94,7 +98,7 @@ python -m playwright install chromium
 python tests/e2e_workbench.py artifacts
 ```
 
-CI runs the full unit/API suite, CLI and policy fixtures, and a real Chromium workbench journey. It checks create/import/inspect/replay/compare/policy export, inert rendering of hostile-looking text, keyboard focus, and horizontal overflow at 1440, 1024, and 390 pixels. Screenshots, the JSON policy report, sdist, wheel, and `SHA256SUMS` are uploaded as the `arl-package-and-browser-evidence` Actions artifact for 14 days. On the verified head, see [push CI run 52541112402](https://github.com/MahdiNavaei/AgentReliabilityLab/actions/runs/52541112402) and [artifact 18153680528](https://github.com/MahdiNavaei/AgentReliabilityLab/actions/runs/52541112402/artifacts/18153680528). See [architecture](docs/03-architecture.md), [trace/replay contract](docs/04-trace-replay-contract.md), [security model](docs/05-security-privacy.md), [UI/UX plan](docs/06-ui-ux.md), and [release gates](docs/08-roadmap-release.md).
+CI runs the full unit/API suite, CLI and policy fixtures, and a real Chromium workbench journey. It checks create/import/inspect/replay/compare/policy export, inert rendering of hostile-looking text, keyboard focus, and horizontal overflow at 1440, 1024, and 390 pixels. Screenshots, the JSON policy report, sdist, wheel, and `SHA256SUMS` are uploaded as the `arl-package-and-browser-evidence` Actions artifact for 14 days. For the earlier verified package and browser checkpoint, see [push CI run 52541112402](https://github.com/MahdiNavaei/Karnamag/actions/runs/52541112402) and [artifact 18153680528](https://github.com/MahdiNavaei/Karnamag/actions/runs/52541112402/artifacts/18153680528). See [architecture](docs/03-architecture.md), [trace/replay contract](docs/04-trace-replay-contract.md), [security model](docs/05-security-privacy.md), [UI/UX plan](docs/06-ui-ux.md), and [release gates](docs/08-roadmap-release.md).
 
 ## Current release gates
 
