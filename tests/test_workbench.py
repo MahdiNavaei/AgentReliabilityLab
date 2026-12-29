@@ -144,15 +144,16 @@ class WorkbenchApiTests(unittest.TestCase):
         self.assertEqual(status, 403)
 
     def test_bounded_worker_budget_returns_service_unavailable(self):
-        held = []
-        while self.server._worker_slots.acquire(blocking=False):
-            held.append(True)
+        previous_slots = self.server._worker_slots
+        class FullWorkerGate:
+            def acquire(self, blocking=False):
+                return False
         try:
+            self.server._worker_slots = FullWorkerGate()
             status, _, _ = self.call("GET", "/api/cases")
             self.assertEqual(status, 503)
         finally:
-            for _ in held:
-                self.server._worker_slots.release()
+            self.server._worker_slots = previous_slots
 
     def test_bad_json_duplicate_keys_and_oversized_body_have_stable_errors(self):
         status, result, _ = self.call("POST", "/api/demo", b'{"variant":"baseline","variant":"candidate"}')

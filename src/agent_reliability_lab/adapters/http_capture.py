@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urlsplit
 
-from .core import CaseError, MAX_VALUE_BYTES, canonical, loads_json, make_case
+from ..core import CaseError, MAX_VALUE_BYTES, canonical, loads_json, make_case
 
 MAX_TIMEOUT_SECONDS = 30.0
 MAX_HTTP_RESPONSE_BYTES = MAX_VALUE_BYTES
