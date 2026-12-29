@@ -124,9 +124,17 @@ class WorkbenchApiTests(unittest.TestCase):
         status, result, _ = self.call("POST", "/api/demo", b'{"variant":"baseline","variant":"candidate"}')
         self.assertEqual(status, 400)
         self.assertIn("error", result)
-        status, result, _ = self.call("POST", "/api/demo", b" " * (1_048_576 + 1))
-        self.assertEqual(status, 413)
+        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        connection.request("POST", "/api/demo", headers={
+            "Host": f"127.0.0.1:{self.port}", "Cookie": self.cookie, "Origin": self.origin,
+            "X-ARL-CSRF": self.csrf, "Content-Type": "application/json",
+            "Content-Length": str(1_048_576 + 1),
+        })
+        response = connection.getresponse()
+        result = json.loads(response.read())
+        self.assertEqual(response.status, 413)
         self.assertEqual(result["error"], "Request exceeds the 1 MiB limit")
+        connection.close()
 
     def test_invalid_import_and_arbitrary_paths_are_rejected_without_partial_write(self):
         status, result, _ = self.post("/api/import", {"case": {"case_id": "../../escape"}})
