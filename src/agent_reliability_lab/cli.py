@@ -2,9 +2,13 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 import argparse
+
+from .adapters.http_capture import CaptureSession
+from .benchmark import run_dataset
 
 from .core import CaseError, diff_cases, import_case, make_case, read_bounded_json, read_case, replay, write_case
 from .policy import evaluate, load_policy, render_report
@@ -45,6 +49,15 @@ def main(argv: list[str] | None = None) -> int:
     pol.add_argument("--policy", required=True)
     pol.add_argument("--format", choices=("json", "junit", "markdown"), default="json")
     pol.add_argument("--output", help="write report to a new file; refuses overwrite")
+    http_capture = sub.add_parser("capture-openai-http", help="explicitly capture one loopback OpenAI-compatible chat completion")
+    http_capture.add_argument("--endpoint", required=True, help="literal-loopback HTTP /v1/chat/completions URL")
+    http_capture.add_argument("--request", required=True, help="bounded JSON chat completion request object")
+    http_capture.add_argument("--output", required=True, help="new case file path")
+    http_capture.add_argument("--api-key-env", default="ARL_API_KEY", help="environment variable holding an optional local-server key")
+    http_capture.add_argument("--timeout", type=float, default=5.0, help="HTTP timeout in seconds (maximum 30)")
+    benchmark = sub.add_parser("benchmark", help="run the versioned synthetic diff-contract benchmark")
+    benchmark.add_argument("--dataset", required=True, help="versioned synthetic dataset JSON")
+    benchmark.add_argument("--output", help="write report to a new JSON file; refuses overwrite")
     work = sub.add_parser("workbench", help="run the local-only browser workbench")
     work.add_argument("--store", default="./arl-cases", help="directory for validated local case JSON")
     work.add_argument("--port", type=int, default=8765)
@@ -79,6 +92,27 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(replay(case, requests), indent=2, ensure_ascii=False))
         elif args.command == "diff":
             print(json.dumps(diff_cases(read_case(args.baseline), read_case(args.candidate)), indent=2))
+        elif args.command == "capture-openai-http":
+            request = read_bounded_json(args.request)
+            if not isinstance(request, dict):
+                raise CaseError("chat completion request must be an object")
+            api_key = os.environ.get(args.api_key_env)
+            capture = CaptureSession(source="local-openai-http")
+            result = capture.chat_completion(args.endpoint, request, api_key=api_key, timeout=args.timeout)
+            write_case(args.output, capture.to_case())
+            if result.error_kind is not None:
+                print(f"captured local transport failure kind={result.error_kind}")
+            else:
+                print(f"captured local OpenAI-compatible response status={result.status}")
+        elif args.command == "benchmark":
+            dataset = read_bounded_json(args.dataset)
+            report = run_dataset(dataset)
+            rendered = json.dumps(report, indent=2, ensure_ascii=False) + "\n"
+            if args.output:
+                _write_report(args.output, rendered)
+            else:
+                print(rendered, end="")
+            return 0 if report["status"] == "PASS" else 1
         elif args.command == "workbench":
             serve(args.store, args.port)
         elif args.command == "policy":

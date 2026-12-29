@@ -29,7 +29,7 @@ class WorkbenchApiTests(unittest.TestCase):
         self.thread.join(timeout=2)
         self.temp.cleanup()
 
-    def call(self, method, path, payload=None, *, host=None, origin=None, csrf=None, include_session=True):
+    def call(self, method, path, payload=None, *, host=None, origin=None, csrf=None, include_session=True, fetch_site=None):
         connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
         headers = {"Host": host or f"127.0.0.1:{self.port}"}
         if include_session and getattr(self, "cookie", None):
@@ -39,6 +39,10 @@ class WorkbenchApiTests(unittest.TestCase):
             if csrf is not False:
                 headers["X-ARL-CSRF"] = self.csrf if csrf is None and hasattr(self, "csrf") else (csrf or "")
             headers["Content-Type"] = "application/json"
+        elif origin is not None:
+            headers["Origin"] = origin
+        if fetch_site is not None:
+            headers["Sec-Fetch-Site"] = fetch_site
         if payload is None:
             body = None
         elif isinstance(payload, bytes):
@@ -106,6 +110,25 @@ class WorkbenchApiTests(unittest.TestCase):
         self.assertEqual(report["status"], "PASS")
         self.assertIn("observed_interactions_only", report["scope"])
 
+    def test_case_data_gets_require_session_and_same_origin(self):
+        status, baseline, _ = self.post("/api/demo", {"variant": "baseline"})
+        self.assertEqual(status, 201)
+        detail_path = "/api/cases/" + baseline["case_id"]
+        status, _, _ = self.call("GET", "/api/cases", include_session=False)
+        self.assertEqual(status, 403)
+        status, _, _ = self.call("GET", detail_path, include_session=False)
+        self.assertEqual(status, 403)
+        status, _, _ = self.call("GET", "/api/cases", origin="http://evil.example")
+        self.assertEqual(status, 403)
+        status, _, _ = self.call("GET", detail_path, fetch_site="cross-site")
+        self.assertEqual(status, 403)
+        status, listing, _ = self.call("GET", "/api/cases")
+        self.assertEqual(status, 200)
+        self.assertEqual(len(listing["cases"]), 1)
+        status, detail, _ = self.call("GET", detail_path)
+        self.assertEqual(status, 200)
+        self.assertEqual(detail["case_id"], baseline["case_id"])
+
     def test_rejects_cross_origin_missing_auth_bad_host_and_preflight(self):
         status, _, _ = self.call("GET", "/api/session", host="evil.example")
         self.assertEqual(status, 421)
@@ -119,6 +142,17 @@ class WorkbenchApiTests(unittest.TestCase):
         self.assertEqual(status, 403)
         status, _, _ = self.call("OPTIONS", "/api/demo")
         self.assertEqual(status, 403)
+
+    def test_bounded_worker_budget_returns_service_unavailable(self):
+        held = []
+        while self.server._worker_slots.acquire(blocking=False):
+            held.append(True)
+        try:
+            status, _, _ = self.call("GET", "/api/cases")
+            self.assertEqual(status, 503)
+        finally:
+            for _ in held:
+                self.server._worker_slots.release()
 
     def test_bad_json_duplicate_keys_and_oversized_body_have_stable_errors(self):
         status, result, _ = self.call("POST", "/api/demo", b'{"variant":"baseline","variant":"candidate"}')

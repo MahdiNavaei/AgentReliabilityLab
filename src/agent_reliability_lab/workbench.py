@@ -25,16 +25,45 @@ class WorkbenchServer(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = True
 
+    request_queue_size = 32
+
     def __init__(self, store: Path, port: int):
         self.store = store
         self.session_secret = secrets.token_urlsafe(32)
         self.csrf_token = secrets.token_urlsafe(32)
+        self._worker_slots = threading.BoundedSemaphore(32)
         super().__init__(("127.0.0.1", port), _WorkbenchHandler)
+
+    def process_request(self, request: Any, client_address: Any) -> None:
+        if not self._worker_slots.acquire(blocking=False):
+            try:
+                request.settimeout(1.0)
+                request.sendall(b"HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\nContent-Length: 0\r\n\r\n")
+            except OSError:
+                pass
+            finally:
+                request.close()
+            return
+        try:
+            super().process_request(request, client_address)
+        except Exception:
+            self._worker_slots.release()
+            raise
+
+    def process_request_thread(self, request: Any, client_address: Any) -> None:
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self._worker_slots.release()
 
 
 class _WorkbenchHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     server: WorkbenchServer
+
+    def setup(self) -> None:
+        super().setup()
+        self.connection.settimeout(5.0)
 
     def log_message(self, _format: str, *args: Any) -> None:
         # Requests may contain user data. Keep the local server quiet.
@@ -74,6 +103,14 @@ class _WorkbenchHandler(BaseHTTPRequestHandler):
         except (KeyError, http.cookies.CookieError):
             return False
         return hmac.compare_digest(supplied, self.server.session_secret)
+
+    def _read_authorized(self) -> bool:
+        origin = self.headers.get("Origin")
+        origin_ok = origin is None or hmac.compare_digest(
+            origin, f"http://127.0.0.1:{self.server.server_port}")
+        fetch_site = self.headers.get("Sec-Fetch-Site")
+        fetch_site_ok = fetch_site is None or fetch_site in ("same-origin", "none")
+        return self._session_ok() and origin_ok and fetch_site_ok
 
     def _write_authorized(self) -> bool:
         origin_ok = hmac.compare_digest(self.headers.get("Origin", ""),
@@ -127,11 +164,10 @@ class _WorkbenchHandler(BaseHTTPRequestHandler):
                 content_type, filename = _ASSETS[name]
                 data = (Path(__file__).parent / "web" / filename).read_bytes()
                 self._send(200, data, content_type)
+            elif path.startswith("/api/") and not self._read_authorized():
+                self._error(403, "Same-origin session authorization required")
             elif path == "/api/session":
-                if not self._session_ok():
-                    self._error(403, "Session required")
-                else:
-                    self._json(200, {"csrf_token": self.server.csrf_token})
+                self._json(200, {"csrf_token": self.server.csrf_token})
             elif path == "/api/cases":
                 self._json(200, {"cases": self._list_cases()})
             elif path.startswith("/api/cases/"):

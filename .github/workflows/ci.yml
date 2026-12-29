@@ -44,6 +44,11 @@ jobs:
           test "$status" -eq 1
           python -c "import json; assert json.load(open('/tmp/arl-policy-pass-report.json'))['status'] == 'PASS'"
           python -c "import xml.etree.ElementTree as E; assert int(E.parse('/tmp/arl-policy-fail-report.xml').getroot().attrib['failures']) == 1"
+      - name: Run the versioned synthetic benchmark
+        run: |
+          arl benchmark --dataset examples/benchmark-0.1.json --output /tmp/arl-benchmark-report.json
+          arl capture-openai-http --help >/dev/null
+          python -c "import json; r=json.load(open('/tmp/arl-benchmark-report.json')); assert r['status'] == 'PASS' and r['scenario_count'] == 3 and r['network_calls'] == 0 and r['live_model_calls'] == 0"
       - name: Run real Chromium workbench journey and collect screenshots
         run: python tests/e2e_workbench.py artifacts
       - name: Upload browser evidence
